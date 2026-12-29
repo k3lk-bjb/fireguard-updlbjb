@@ -813,11 +813,25 @@
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2"><p class="font-bold">4. NOZZLE</p>
               ${['kopl','seal','fisik'].map((f) => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_nozzle_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
             </div>
-            <div class="p-3 bg-slate-50 rounded-xl border md:col-span-2">
+            <div class="p-3 bg-slate-50 rounded-xl border md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label class="flex justify-between items-center font-bold"><span>5. KEBERSIHAN</span><select id="chk_kebersihan" class="p-1 border rounded bg-white font-normal"><option value="OK">Bersih (✓)</option><option value="NOK">Kotor (✕)</option></select></label>
+              <label class="flex justify-between items-center font-bold"><span>6. AKSESIBILITAS</span><select id="chk_aksesibilitas" class="p-1 border rounded bg-white font-normal"><option value="OK">Mudah (✓)</option><option value="NOK">Terhalang (✕)</option></select></label>
+              <label class="flex justify-between items-center font-bold"><span>7. RAMBU & LABEL</span><select id="chk_rambu_label" class="p-1 border rounded bg-white font-normal"><option value="OK">Jelas (✓)</option><option value="NOK">Rusak/Tidak Ada (✕)</option></select></label>
             </div>
           </div>
         `;
+      } else if (asset.kategori === 'APAT') {
+        const items = [
+          ['kondisi', 'Kondisi (Wadah / Tutup / Karung / Karat)'],
+          ['ketersediaan', 'Ketersediaan (Pasir / Air)'],
+          ['volume', 'Volume (Pasir / Air)'],
+          ['kebersihan', 'Kebersihan'],
+          ['aksesibilitas', 'Aksesibilitas'],
+          ['rambu_label', 'Rambu dan Label']
+        ];
+        area.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          ${items.map(([k, l]) => `<label class="p-2.5 bg-slate-50 border rounded-xl flex justify-between items-center"><span>${l}</span><select id="chk_${k}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
+        </div>`;
       } else {
         const items = [
           ['ketersediaan', 'Ketersediaan di Lokasi'], ['fisik', 'Kondisi Fisik'], ['tekanan', 'Tekanan'],
@@ -998,7 +1012,10 @@
       }
 
       if (kat === 'HIDRAN') {
-        ['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik','box_pintu','box_fisik','hose_seal','hose_kopl','hose_slg','nozzle_kopl','nozzle_seal','nozzle_fisik','kebersihan']
+        ['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik','box_pintu','box_fisik','hose_seal','hose_kopl','hose_slg','nozzle_kopl','nozzle_seal','nozzle_fisik','kebersihan','aksesibilitas','rambu_label']
+          .forEach((k) => { checklist[k] = document.getElementById('chk_' + k).value; });
+      } else if (kat === 'APAT') {
+        ['kondisi','ketersediaan','volume','kebersihan','aksesibilitas','rambu_label']
           .forEach((k) => { checklist[k] = document.getElementById('chk_' + k).value; });
       } else {
         ['ketersediaan','fisik','tekanan','pin','selang','handle','aksesibilitas','label','segitiga','kebersihan']
