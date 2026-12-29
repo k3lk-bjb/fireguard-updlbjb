@@ -43,6 +43,7 @@
         <button data-menu="dashboard" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium bg-red-600 text-white">Dashboard</button>
         <button data-menu="aset" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Data Aset</button>
         <button data-menu="inspeksi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Inspeksi</button>
+        <button data-menu="lisensi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Lisensi</button>
         <button data-menu="laporan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Laporan</button>
         <button data-menu="pengaturan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Pengaturan</button>
       </nav>
@@ -253,6 +254,34 @@
         </div>
       </section>
 
+      <!-- 3b. LISENSI PEGAWAI -->
+      <section id="view-lisensi" class="view-section hidden space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Data Lisensi Pegawai</h2>
+            <p class="text-xs text-slate-500">Daftar sertifikasi dan lisensi kompetensi K3 / Proteksi Kebakaran</p>
+          </div>
+          <button onclick="openAddLisensiModal()" class="px-4 py-2 bg-red-600 text-white text-xs font-semibold rounded-xl hover:bg-red-700 no-print">+ Tambah Lisensi</button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 border-b text-slate-600 uppercase">
+              <tr>
+                <th class="p-3">NIP</th>
+                <th class="p-3">Nama</th>
+                <th class="p-3">Jabatan</th>
+                <th class="p-3">Skema Sertifikasi</th>
+                <th class="p-3">Masa Berlaku</th>
+                <th class="p-3">Status</th>
+                <th class="p-3 text-right no-print">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="lisensiTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- 4. LAPORAN -->
       <section id="view-laporan" class="view-section hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs no-print">
@@ -392,7 +421,19 @@
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Kategori</label>
           <select id="newAssetKat" onchange="updateAutoAssetCode()" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
-            <option>APAR</option><option>APAB</option><option>APAT</option><option>HIDRAN</option>
+            <option>APAR</option>
+            <option>APAB</option>
+            <option>APAT</option>
+            <option>HIDRAN</option>
+            <option>AUTOMATION PROTECTION</option>
+            <option>ALARM &amp; DETECTION SYSTEM</option>
+            <option>VACUM DUST COLLECTOR</option>
+            <option>VACCUM TRUCK</option>
+            <option>FIRE TRUCK (MOBIL DAMKAR)</option>
+            <option>SELF-CONTAIN BREATHING APPARATUS (SCBA)</option>
+            <option>AMBULANCE</option>
+            <option>SARANA PENUNJANG PROTEKSI KEBAKARAN</option>
+            <option>SARANA PENYELAMATAN JIWA</option>
           </select>
         </div>
         <div>
@@ -442,39 +483,48 @@
             <option value="APAB">APAB</option>
             <option value="APAT">APAT</option>
             <option value="HIDRAN">HIDRAN</option>
+            <option value="AUTOMATION PROTECTION">AUTOMATION PROTECTION</option>
+            <option value="ALARM &amp; DETECTION SYSTEM">ALARM &amp; DETECTION SYSTEM</option>
+            <option value="VACUM DUST COLLECTOR">VACUM DUST COLLECTOR</option>
+            <option value="VACCUM TRUCK">VACCUM TRUCK</option>
+            <option value="FIRE TRUCK (MOBIL DAMKAR)">FIRE TRUCK (MOBIL DAMKAR)</option>
+            <option value="SELF-CONTAIN BREATHING APPARATUS (SCBA)">SELF-CONTAIN BREATHING APPARATUS (SCBA)</option>
+            <option value="AMBULANCE">AMBULANCE</option>
+            <option value="SARANA PENUNJANG PROTEKSI KEBAKARAN">SARANA PENUNJANG PROTEKSI KEBAKARAN</option>
+            <option value="SARANA PENYELAMATAN JIWA">SARANA PENYELAMATAN JIWA</option>
           </select>
         </div>
+  <!-- MODAL TAMBAH LISENSI -->
+  <div id="addLisensiModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <h3 class="font-bold">Tambah Data Lisensi Pegawai</h3>
+        <button onclick="closeAddLisensiModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <form onsubmit="saveNewLisensi(event)" class="p-6 grid grid-cols-2 gap-3 text-xs">
         <div>
-          <label class="font-semibold text-slate-600 block mb-1">Kode Titik (Auto-Generate)</label>
-          <input id="newLocKode" placeholder="Otomatis..." class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-mono font-bold" readonly required />
+          <label class="font-semibold text-slate-600 block mb-1">NIP</label>
+          <input id="newLisNip" placeholder="199001012015011001" class="w-full p-2 border border-slate-300 rounded-lg" required />
         </div>
         <div>
-          <label class="font-semibold text-slate-600 block mb-1">Gedung</label>
-          <input id="newLocGedung" oninput="updateAutoLocCode()" placeholder="Gedung Utama" class="w-full p-2 border border-slate-300 rounded-lg" required />
+          <label class="font-semibold text-slate-600 block mb-1">Nama</label>
+          <input id="newLisNama" placeholder="Nama Lengkap" class="w-full p-2 border border-slate-300 rounded-lg" required />
         </div>
         <div>
-          <label class="font-semibold text-slate-600 block mb-1">Lantai</label>
-          <input id="newLocLantai" placeholder="Lt. 1" class="w-full p-2 border border-slate-300 rounded-lg" required />
+          <label class="font-semibold text-slate-600 block mb-1">Jabatan</label>
+          <input id="newLisJabatan" placeholder="Team Leader K3L & Kam" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Masa Berlaku</label>
+          <input id="newLisExpired" type="date" class="w-full p-2 border border-slate-300 rounded-lg" required />
         </div>
         <div class="col-span-2">
-          <label class="font-semibold text-slate-600 block mb-1">Detail Lokasi</label>
-          <input id="newLocDetail" placeholder="Samping Pintu Masuk" class="w-full p-2 border border-slate-300 rounded-lg" required />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Latitude</label>
-          <input id="newLocLat" type="number" step="any" value="-3.4422" class="w-full p-2 border border-slate-300 rounded-lg" />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Longitude</label>
-          <input id="newLocLng" type="number" step="any" value="114.8315" class="w-full p-2 border border-slate-300 rounded-lg" />
-        </div>
-        <div class="col-span-2">
-          <label class="font-semibold text-slate-600 block mb-1">Keterangan / Dudukan</label>
-          <input id="newLocKet" placeholder="Gantung Dinding / Box Kaca" class="w-full p-2 border border-slate-300 rounded-lg" />
+          <label class="font-semibold text-slate-600 block mb-1">Skema Sertifikasi</label>
+          <input id="newLisSkema" placeholder="Ahli K3 Kebakaran Kelas A / Petugas Peran Kebakaran" class="w-full p-2 border border-slate-300 rounded-lg" required />
         </div>
         <div class="col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAddLocationModal()" class="px-4 py-2 rounded-lg border border-slate-300">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold">Simpan Titik</button>
+          <button type="button" onclick="closeAddLisensiModal()" class="px-4 py-2 rounded-lg border border-slate-300">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold">Simpan Lisensi</button>
         </div>
       </form>
     </div>
@@ -545,11 +595,18 @@
       { assetId: 5, bulan: 12, tahun: 2026, tglInspeksi: '19/12/2026 08:45', inspektor: 'Budi Santoso', statusAkhir: 'Siap Pakai', fotoUrl: 'https://placehold.co/400x260/10b981/ffffff?text=Foto+HYD-BOX-001', catatan: 'Pillar, box, hose, nozzle baik.', checklistJson: JSON.stringify({ pillar_seal: 'OK', pillar_valve: 'OK', pillar_kopl: 'OK', pillar_fisik: 'OK', box_pintu: 'OK', box_fisik: 'OK', hose_seal: 'OK', hose_kopl: 'OK', hose_slg: 'OK', nozzle_kopl: 'OK', nozzle_seal: 'OK', nozzle_fisik: 'OK' }) }
     ];
 
+    const FALLBACK_LICENSES = [
+      { id: 1, nip: '198805122012011001', nama: 'Ahmad Fauzi', jabatan: 'Team Leader K3L & Kam', skema: 'Ahli K3 Kebakaran Kelas A', masaBerlaku: '2028-05-12' },
+      { id: 2, nip: '199103202016021002', nama: 'Budi Santoso', jabatan: 'Teknisi K3', skema: 'Petugas Peran Kebakaran Kelas D', masaBerlaku: '2026-10-15' },
+      { id: 3, nip: '199307152018032003', nama: 'Siti Aminah', jabatan: 'Staff HSSE', skema: 'Regu Penanggulangan Kebakaran Kelas C', masaBerlaku: '2027-08-20' }
+    ];
+
     const state = {
       locations: [],
       assets: [],
       users: [],
       inspections: [],
+      licenses: [...FALLBACK_LICENSES],
       selectedQrTitikIds: new Set(),
       selectedQrAssetIds: new Set(),
       activeQrSubTab: 'titik'
@@ -761,10 +818,30 @@
       return (str || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, len).padEnd(len, 'X');
     }
 
+    const CATEGORY_PREFIX_MAP = {
+      'APAR': 'APAR',
+      'APAB': 'APAB',
+      'APAT': 'APAT',
+      'HIDRAN': 'HIDR',
+      'AUTOMATION PROTECTION': 'AUTO',
+      'ALARM & DETECTION SYSTEM': 'ALRM',
+      'VACUM DUST COLLECTOR': 'DUST',
+      'VACCUM TRUCK': 'VACC',
+      'FIRE TRUCK (MOBIL DAMKAR)': 'DMKR',
+      'SELF-CONTAIN BREATHING APPARATUS (SCBA)': 'SCBA',
+      'AMBULANCE': 'AMBL',
+      'SARANA PENUNJANG PROTEKSI KEBAKARAN': 'PRTK',
+      'SARANA PENYELAMATAN JIWA': 'JIWA'
+    };
+
+    function getCategoryPrefix(kat) {
+      return CATEGORY_PREFIX_MAP[kat] || cleanAlpha(kat, 4);
+    }
+
     function updateAutoAssetCode() {
       const kat = document.getElementById('newAssetKat').value;
       const jenis = document.getElementById('newAssetJenis').value;
-      const comp1 = cleanAlpha(kat, 4);
+      const comp1 = getCategoryPrefix(kat);
       const comp2 = cleanAlpha(jenis || 'GEN', 3);
       const prefix = `${comp1}-${comp2}-`;
       const existingNums = state.assets
@@ -777,7 +854,7 @@
     function updateAutoLocCode() {
       const kat = document.getElementById('newLocKat').value;
       const gedung = document.getElementById('newLocGedung').value;
-      const comp1 = cleanAlpha(kat, 4);
+      const comp1 = getCategoryPrefix(kat);
       const comp2 = cleanAlpha(gedung || 'GDG', 3);
       const prefix = `${comp1}-${comp2}-`;
       const existingNums = state.locations
@@ -1258,6 +1335,67 @@
 
       renderLaporan();
       renderPengaturan();
+      renderLisensi();
+    }
+
+    function openAddLisensiModal() {
+      document.getElementById('newLisNip').value = '';
+      document.getElementById('newLisNama').value = '';
+      document.getElementById('newLisJabatan').value = '';
+      document.getElementById('newLisSkema').value = '';
+      document.getElementById('newLisExpired').value = '';
+      document.getElementById('addLisensiModal').classList.remove('hidden');
+      document.getElementById('addLisensiModal').classList.add('flex');
+    }
+
+    function closeAddLisensiModal() {
+      document.getElementById('addLisensiModal').classList.add('hidden');
+      document.getElementById('addLisensiModal').classList.remove('flex');
+    }
+
+    function saveNewLisensi(e) {
+      e.preventDefault();
+      state.licenses.push({
+        id: Date.now(),
+        nip: document.getElementById('newLisNip').value.trim(),
+        nama: document.getElementById('newLisNama').value.trim(),
+        jabatan: document.getElementById('newLisJabatan').value.trim(),
+        skema: document.getElementById('newLisSkema').value.trim(),
+        masaBerlaku: document.getElementById('newLisExpired').value
+      });
+      closeAddLisensiModal();
+      renderLisensi();
+    }
+
+    function deleteLisensi(id) {
+      state.licenses = state.licenses.filter((l) => Number(l.id) !== Number(id));
+      renderLisensi();
+    }
+
+    function renderLisensi() {
+      const tbody = document.getElementById('lisensiTableBody');
+      if (!tbody) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      tbody.innerHTML = state.licenses.map((l) => {
+        const expDate = new Date(l.masaBerlaku);
+        const isExpired = !isNaN(expDate.getTime()) && expDate < today;
+        const badgeClass = isExpired
+          ? 'bg-red-50 text-red-700 border border-red-200'
+          : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        const statusText = isExpired ? 'Expired' : 'Aktif';
+
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-semibold">${l.nip}</td>
+          <td class="p-3 font-semibold text-slate-900">${l.nama}</td>
+          <td class="p-3">${l.jabatan}</td>
+          <td class="p-3">${l.skema}</td>
+          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(l.masaBerlaku)}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${statusText}</span></td>
+          <td class="p-3 text-right no-print"><button onclick="deleteLisensi(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data lisensi.</td></tr>';
     }
 
     function formatDateDDMMYYYY(val) {
@@ -1455,7 +1593,7 @@
         </tr>
       `).join('');
 
-      const menus = ['Dashboard', 'Data Aset', 'Inspeksi', 'Laporan', 'Pengaturan'];
+      const menus = ['Dashboard', 'Data Aset', 'Inspeksi', 'Lisensi', 'Laporan', 'Pengaturan'];
       document.getElementById('matrixTableBody').innerHTML = menus.map((m) => `
         <tr class="hover:bg-slate-50">
           <td class="p-4 font-semibold text-slate-900">${m}</td>
