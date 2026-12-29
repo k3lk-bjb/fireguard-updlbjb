@@ -111,7 +111,7 @@
         </div>
       </section>
 
-      <!-- 2. DATA ASET (KHUSUS ADMIN) -->
+      <!-- 2. DATA ASET -->
       <section id="view-aset" class="view-section hidden space-y-4">
         <div class="flex flex-wrap justify-between items-center gap-2 no-print">
           <h2 class="text-xl font-bold text-slate-900">Data Aset</h2>
@@ -731,6 +731,46 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH LISENSI -->
+  <div id="addLisensiModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <h3 class="font-bold">Tambah Data Lisensi Pegawai</h3>
+        <button type="button" onclick="closeAddLisensiModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <form onsubmit="saveNewLisensi(event)" class="p-6 space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">NIP</label>
+          <input id="newLisNip" type="text" placeholder="198805122012011001" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Nama Lengkap</label>
+          <input id="newLisNama" type="text" placeholder="Nama pegawai" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Jabatan</label>
+          <input id="newLisJabatan" type="text" placeholder="Team Leader K3L & Kam" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Skema Sertifikasi</label>
+          <input id="newLisSkema" type="text" placeholder="Ahli K3 Kebakaran Kelas A" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Masa Berlaku</label>
+          <input id="newLisExpired" type="date" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Upload Dokumen Lisensi (PDF / Gambar)</label>
+          <input id="newLisFile" type="file" accept=".pdf,image/*" class="w-full p-1.5 border border-slate-300 rounded-lg bg-slate-50" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddLisensiModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700">Simpan Lisensi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL TUKAR / PASANG UNIT CADANGAN -->
   <div id="swapAssetModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
@@ -750,7 +790,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeSwapAssetModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Tukar & Pasangkan</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Tukar & Pasangkan</button>
         </div>
       </form>
     </div>
@@ -1171,7 +1211,6 @@
     function renderQrSection() {
       const baseUrl = getBaseUrl();
 
-      // Daftar Checkbox Titik
       document.getElementById('qrSelectList-titik').innerHTML = state.locations.map((l) => {
         const checked = state.selectedQrTitikIds.has(Number(l.id)) ? 'checked' : '';
         return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
@@ -1180,7 +1219,6 @@
         </label>`;
       }).join('');
 
-      // Daftar Checkbox Aset
       document.getElementById('qrSelectList-aset').innerHTML = state.assets.map((a) => {
         const checked = state.selectedQrAssetIds.has(Number(a.id)) ? 'checked' : '';
         return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
@@ -1189,7 +1227,6 @@
         </label>`;
       }).join('');
 
-      // Render Preview Label Titik yang Dipilih
       const selLocs = state.locations.filter((l) => state.selectedQrTitikIds.has(Number(l.id)));
       document.getElementById('qrBulk-titik').innerHTML = selLocs.length
         ? selLocs.map((l) => {
@@ -1205,7 +1242,6 @@
           }).join('')
         : '<p class="col-span-full text-xs text-slate-500 text-center py-6">Belum ada titik yang dipilih untuk dicetak.</p>';
 
-      // Render Preview Label Aset yang Dipilih
       const selAssets = state.assets.filter((a) => state.selectedQrAssetIds.has(Number(a.id)));
       document.getElementById('qrBulk-aset').innerHTML = selAssets.length
         ? selAssets.map((a) => {
@@ -1245,6 +1281,10 @@
     };
 
     const SPECIAL_STANDARD_PREFIXES = new Set(['AUTO', 'ALRM', 'DUST', 'VACC', 'DMKR', 'SCBA', 'AMBL', 'PRTK', 'JIWA']);
+
+    function getCategoryPrefix(kat) {
+      return CATEGORY_PREFIX_MAP[kat] || cleanAlpha(kat, 4);
+    }
 
     function getChecklistItemsByCategory(kat) {
       const prefix = getCategoryPrefix(kat);
@@ -1336,10 +1376,6 @@
         locSel.classList.remove('bg-slate-100', 'text-slate-400');
         box.classList.add('hidden');
       }
-    }
-
-    function getCategoryPrefix(kat) {
-      return CATEGORY_PREFIX_MAP[kat] || cleanAlpha(kat, 4);
     }
 
     function updateAutoAssetCode() {
@@ -1480,6 +1516,32 @@
       document.getElementById('addLocationModal').classList.remove('flex');
     }
 
+    async function saveNewLocation(e) {
+      e.preventDefault();
+      updateAutoLocCode();
+      const payload = {
+        action: 'addLocation',
+        id: Date.now(),
+        kodeTitik: document.getElementById('newLocKode').value.trim(),
+        gedung: document.getElementById('newLocGedung').value.trim(),
+        lantai: document.getElementById('newLocLantai').value.trim(),
+        detail: document.getElementById('newLocDetail').value.trim(),
+        status: 'Aktif',
+        lat: Number(document.getElementById('newLocLat').value) || -3.4422,
+        lng: Number(document.getElementById('newLocLng').value) || 114.8315,
+        ket: document.getElementById('newLocKet').value.trim() || '-'
+      };
+      state.locations.push(payload);
+      state.selectedQrTitikIds.add(Number(payload.id));
+      closeAddLocationModal();
+      renderAll();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      } catch (err) {
+        console.warn('Offline/CORS saat addLocation:', err);
+      }
+    }
+
     function openEditLocationModal(id) {
       const l = state.locations.find((x) => Number(x.id) === Number(id));
       if (!l) return;
@@ -1568,6 +1630,7 @@
         cadangan: isCadangan
       };
       state.assets.push(payload);
+      state.selectedQrAssetIds.add(Number(payload.id));
       closeAddAssetModal();
       renderAll();
       try {
@@ -1579,6 +1642,7 @@
 
     async function deleteAsset(id) {
       state.assets = state.assets.filter((x) => Number(x.id) !== Number(id));
+      state.selectedQrAssetIds.delete(Number(id));
       renderAll();
       try {
         await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteAsset', id }) });
@@ -1587,23 +1651,67 @@
       }
     }
 
-    function simulateQrScan(qrType, kodeTitikOrAset) {
-      const errEl = document.getElementById('scanErrorMsg');
-      errEl.classList.add('hidden');
-      if (qrType !== '60x30') {
-        errEl.textContent = 'DITOLAK: Menu Inspeksi HANYA menerima scan QR dari Label Titik (60×30 mm).';
-        errEl.classList.remove('hidden');
-        document.getElementById('inspectionFormWrapper').classList.add('hidden');
-        return;
+    function openSwapAssetModal(backupId) {
+      const backup = state.assets.find((a) => Number(a.id) === Number(backupId));
+      if (!backup) return;
+      document.getElementById('swapBackupId').value = backup.id;
+      document.getElementById('swapBackupLabel').textContent = `${backup.kodeAset} (${backup.kategori} — ${backup.subJenis})`;
+
+      const installed = state.assets.filter((a) => !a.cadangan);
+      const sel = document.getElementById('swapTargetSelect');
+      sel.innerHTML = installed
+        .map((a) => {
+          const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+          return `<option value="${a.id}">${a.kodeAset} — ${loc ? loc.kodeTitik : '-'} (${a.status})</option>`;
+        })
+        .join('');
+
+      document.getElementById('swapAssetModal').classList.remove('hidden');
+      document.getElementById('swapAssetModal').classList.add('flex');
+    }
+
+    function closeSwapAssetModal() {
+      document.getElementById('swapAssetModal').classList.add('hidden');
+      document.getElementById('swapAssetModal').classList.remove('flex');
+    }
+
+    async function confirmSwapAsset(e) {
+      e.preventDefault();
+      const backupId = Number(document.getElementById('swapBackupId').value);
+      const targetId = Number(document.getElementById('swapTargetSelect').value);
+      const backup = state.assets.find((a) => Number(a.id) === backupId);
+      const target = state.assets.find((a) => Number(a.id) === targetId);
+      if (!backup || !target) return;
+
+      const oldBackupLocId = backup.lokasiId;
+      const oldTargetLocId = target.lokasiId;
+
+      backup.lokasiId = oldTargetLocId;
+      backup.cadangan = false;
+      backup.status = 'Siap Pakai';
+
+      target.lokasiId = oldBackupLocId;
+      target.cadangan = true;
+      target.status = 'Perlu Perbaikan';
+
+      closeSwapAssetModal();
+      renderAll();
+
+      try {
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'swapAsset',
+            backupId,
+            targetId,
+            newBackupLocId: oldTargetLocId,
+            newTargetLocId: oldBackupLocId,
+            targetStatus: 'Perlu Perbaikan'
+          })
+        });
+      } catch (err) {
+        console.warn('Offline/CORS saat swapAsset:', err);
       }
-      const loc = state.locations.find((l) => l.kodeTitik === kodeTitikOrAset);
-      const asset = state.assets.find((a) => Number(a.lokasiId) === Number(loc?.id));
-      if (!loc || !asset) {
-        errEl.textContent = 'Titik atau aset tidak ditemukan.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      openInspectionForm(asset, loc);
     }
 
     function openInspectionForm(asset, loc) {
@@ -1615,6 +1723,23 @@
       if (inspNameEl && state.currentUser?.nama) {
         inspNameEl.value = state.currentUser.nama;
       }
+
+      const items = getChecklistItemsByCategory(asset.kategori);
+      document.getElementById('dynamicChecklistArea').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
+          ${items
+            .map(
+              (it) => `<label class="p-2.5 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center gap-2">
+                <span class="font-medium text-slate-700">${it.label}</span>
+                <select id="chk_${it.key}" class="p-1 border border-slate-300 rounded-lg bg-white">
+                  <option value="OK">Baik (✓)</option>
+                  <option value="NOK">Tidak Baik (✕)</option>
+                </select>
+              </label>`
+            )
+            .join('')}
+        </div>
+      `;
 
       document.getElementById('inspectionFormWrapper').classList.remove('hidden');
       document.getElementById('inspMsg').textContent = '';
@@ -1682,9 +1807,7 @@
         const url = new URL(decodedText);
         scanType = url.searchParams.get('scan') || '';
         kode = url.searchParams.get('kode') || kode;
-      } catch (e) {
-        // Jika isi QR berupa kode langsung (bukan URL)
-      }
+      } catch (e) {}
 
       if (scanType === 'aset') {
         errEl.textContent = 'DITOLAK: Anda memindai QR Code Label Aset (70×45 mm). Menu Inspeksi HANYA menerima scan QR Label Titik (60×30 mm).';
@@ -1834,7 +1957,6 @@
       const cadangan = state.assets.filter((a) => Boolean(a.cadangan)).length;
       const refill = state.assets.filter((a) => a.status === 'Perlu Refill' || a.status === 'Perlu Perbaikan').length;
 
-      // Dashboard Category Summary
       const cApar = state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori)).length;
       const cApat = state.assets.filter((a) => a.kategori === 'APAT').length;
       const cHidran = state.assets.filter((a) => a.kategori === 'HIDRAN').length;
@@ -1844,7 +1966,6 @@
         <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl"><p class="text-xs font-semibold text-blue-700">HIDRAN</p><p class="text-2xl font-black text-blue-800">${cHidran} Unit</p></div>
       `;
 
-      // 8 KPI Cards
       document.getElementById('kpiCards').innerHTML = [
         ['Titik Aktif', totalTitik, 'border-slate-200 text-slate-900'],
         ['Sudah Diperiksa', sudahDiperiksa, 'border-emerald-200 text-emerald-700'],
@@ -1856,14 +1977,12 @@
         ['Perlu Refill / Perbaikan', refill, 'border-amber-200 text-amber-700']
       ].map(([label, val, cls]) => `<div class="bg-white p-4 rounded-2xl border ${cls} shadow-sm"><p class="text-[11px] font-medium text-slate-500">${label}</p><p class="text-2xl font-bold mt-1">${val}</p></div>`).join('');
 
-      // Breakdown per Jenis
       const countByJenis = (arr) => arr.reduce((acc, a) => { acc[a.subJenis] = (acc[a.subJenis] || 0) + 1; return acc; }, {});
       const renderBreakdown = (obj) => Object.entries(obj).map(([k, v]) => `<div class="flex justify-between py-1 border-b border-slate-100"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('') || '<p class="text-slate-400">-</p>';
       document.getElementById('breakdownApar').innerHTML = renderBreakdown(countByJenis(state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori))));
       document.getElementById('breakdownHidran').innerHTML = renderBreakdown(countByJenis(state.assets.filter((a) => a.kategori === 'HIDRAN')));
       document.getElementById('breakdownApat').innerHTML = renderBreakdown(countByJenis(state.assets.filter((a) => a.kategori === 'APAT')));
 
-      // Tabel Data Aset
       document.getElementById('assetTableBody').innerHTML = state.assets.map((a) => {
         const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
         const isUnfit = ['Tidak Siap', 'Perlu Refill', 'Perlu Perbaikan', 'Tidak Layak'].includes(a.status);
@@ -1889,7 +2008,6 @@
         </tr>`;
       }).join('');
 
-      // Tabel Titik Lokasi
       document.getElementById('locationTableBody').innerHTML = state.locations.map((l) => `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-mono font-bold">${l.kodeTitik}</td>
@@ -1906,7 +2024,6 @@
         </tr>
       `).join('');
 
-      // Peta Titik GPS
       document.getElementById('gpsMapCanvas').innerHTML = state.locations.map((l, idx) => {
         const left = 15 + idx * 20;
         const top = 25 + (idx % 2) * 35;
@@ -1919,10 +2036,8 @@
         `<div class="p-2.5 bg-slate-50 border rounded-xl"><p class="font-mono font-bold">${l.kodeTitik}</p><p>${l.detail}</p><p class="text-[10px] text-slate-500">${l.lat}, ${l.lng}</p></div>`
       ).join('');
 
-      // Bulk Label QR (Berisi URL lengkap untuk scan kamera HP biasa)
       renderQrSection();
 
-      // Daftar Inspeksi: Belum vs Sudah Diperiksa
       const belumList = state.assets.filter((a) => !inspectedIds.has(Number(a.id)));
       const sudahList = state.assets.filter((a) => inspectedIds.has(Number(a.id)));
       document.getElementById('listBelumDiperiksa').innerHTML = belumList.map((a) => `<div class="p-2 bg-amber-50 border border-amber-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-amber-700 font-semibold">Belum</span></div>`).join('') || '<p class="text-slate-400">Semua sudah diperiksa.</p>';
@@ -1944,77 +2059,93 @@
           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
           : 'bg-red-50 text-red-700 border border-red-200';
         return `<tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono font-bold text-slate-900">${b.kodeAset}</td>
+          <td class="p-3 font-mono font-bold">${b.kodeAset}</td>
           <td class="p-3">${b.kategori}</td>
           <td class="p-3">${b.subJenis}</td>
           <td class="p-3">${b.spesifikasi}</td>
-          <td class="p-3">${b.merk || '-'} / ${b.tahun || '-'}</td>
+          <td class="p-3">${b.merk} / ${b.tahun}</td>
           <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(b.expired)}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${b.status}</span></td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${b.status}</span></td>
           <td class="p-3 text-right no-print">
-            ${isLayak
-              ? `<button onclick="openSwapAssetModal(${b.id})" class="px-3 py-1.5 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Pasangkan</button>`
-              : '<span class="text-slate-400 italic">Tidak Layak</span>'}
+            ${isLayak ? `<button onclick="openSwapAssetModal(${b.id})" class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-[11px] font-semibold hover:bg-blue-700">Pasangkan / Tukar</button>` : '<span class="text-slate-400 text-[11px]">Perlu Perbaikan</span>'}
           </td>
         </tr>`;
-      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada Unit Cadangan.</td></tr>';
+      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada unit cadangan.</td></tr>';
     }
 
-    function openSwapAssetModal(backupId) {
-      const backup = state.assets.find((a) => Number(a.id) === Number(backupId));
-      if (!backup) return;
-      const installed = state.assets.filter((a) => !a.cadangan);
-      document.getElementById('swapBackupId').value = backup.id;
-      document.getElementById('swapBackupLabel').textContent = `${backup.kodeAset} — ${backup.kategori} ${backup.subJenis} (${backup.spesifikasi})`;
-      document.getElementById('swapTargetSelect').innerHTML = installed.map((t) => {
-        const loc = state.locations.find((l) => Number(l.id) === Number(t.lokasiId));
-        return `<option value="${t.id}">${t.kodeAset} [${t.status}] — ${loc ? loc.kodeTitik + ' ' + loc.detail : 'Tanpa Lokasi'}</option>`;
-      }).join('') || '<option value="">Tidak ada unit terpasang</option>';
-      document.getElementById('swapAssetModal').classList.remove('hidden');
-      document.getElementById('swapAssetModal').classList.add('flex');
+    function openAddLisensiModal() {
+      const modal = document.getElementById('addLisensiModal');
+      if (!modal) return;
+      document.getElementById('newLisNip').value = '';
+      document.getElementById('newLisNama').value = '';
+      document.getElementById('newLisJabatan').value = '';
+      document.getElementById('newLisSkema').value = '';
+      document.getElementById('newLisExpired').value = '';
+      const fileEl = document.getElementById('newLisFile');
+      if (fileEl) fileEl.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function closeSwapAssetModal() {
-      document.getElementById('swapAssetModal').classList.add('hidden');
-      document.getElementById('swapAssetModal').classList.remove('flex');
+    function closeAddLisensiModal() {
+      const modal = document.getElementById('addLisensiModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    async function confirmSwapAsset(e) {
+    async function saveNewLisensi(e) {
       e.preventDefault();
-      const backupId = Number(document.getElementById('swapBackupId').value);
-      const targetId = Number(document.getElementById('swapTargetSelect').value);
-      const backup = state.assets.find((a) => Number(a.id) === backupId);
-      const target = state.assets.find((a) => Number(a.id) === targetId);
-      if (!backup || !target) return;
+      const nip = document.getElementById('newLisNip').value.trim();
+      const nama = document.getElementById('newLisNama').value.trim();
+      const jabatan = document.getElementById('newLisJabatan').value.trim();
+      const skema = document.getElementById('newLisSkema').value.trim();
+      const masaBerlaku = document.getElementById('newLisExpired').value;
+      const fileInput = document.getElementById('newLisFile');
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
 
-      const oldTargetLocId = target.lokasiId;
-      const oldBackupLocId = backup.lokasiId;
+      let fileData = '';
+      let fileName = '';
+      if (file) {
+        fileName = file.name;
+        fileData = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        });
+      }
 
-      backup.lokasiId = oldTargetLocId;
-      backup.cadangan = false;
-      backup.status = 'Siap Pakai';
+      const newItem = {
+        action: 'addLicense',
+        id: Date.now(),
+        nip,
+        nama,
+        jabatan,
+        skema,
+        masaBerlaku,
+        fileName,
+        fileData,
+        fileUrl: ''
+      };
 
-      target.lokasiId = oldBackupLocId;
-      target.cadangan = true;
-      if (target.status === 'Siap Pakai') target.status = 'Perlu Perbaikan';
-
-      closeSwapAssetModal();
-      renderAll();
+      state.licenses.push(newItem);
+      closeAddLisensiModal();
+      renderLisensi();
 
       try {
-        await fetch(GAS_API_URL, {
+        const res = await fetch(GAS_API_URL, {
           method: 'POST',
-          body: JSON.stringify({
-            action: 'swapAsset',
-            backupId,
-            targetId,
-            newBackupLocId: oldTargetLocId,
-            newTargetLocId: oldBackupLocId,
-            targetStatus: target.status
-          })
+          body: JSON.stringify(newItem)
         });
+        const data = await res.json();
+        if (data && data.fileUrl) {
+          const idx = state.licenses.findIndex((x) => Number(x.id) === Number(newItem.id));
+          if (idx !== -1) state.licenses[idx].fileUrl = data.fileUrl;
+          renderLisensi();
+        }
       } catch (err) {
-        console.warn('Offline/CORS saat swapAsset:', err);
+        console.warn('Offline/CORS saat addLicense:', err);
       }
     }
 
@@ -2056,56 +2187,6 @@
           <td class="p-3 text-right no-print"><button onclick="deleteLisensi(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
         </tr>`;
       }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data lisensi.</td></tr>';
-    }
-
-    function closeAddLisensiModal() {
-      document.getElementById('addLisensiModal').classList.add('hidden');
-      document.getElementById('addLisensiModal').classList.remove('flex');
-    }
-
-    function saveNewLisensi(e) {
-      e.preventDefault();
-      state.licenses.push({
-        id: Date.now(),
-        nip: document.getElementById('newLisNip').value.trim(),
-        nama: document.getElementById('newLisNama').value.trim(),
-        jabatan: document.getElementById('newLisJabatan').value.trim(),
-        skema: document.getElementById('newLisSkema').value.trim(),
-        masaBerlaku: document.getElementById('newLisExpired').value
-      });
-      closeAddLisensiModal();
-      renderLisensi();
-    }
-
-    function deleteLisensi(id) {
-      state.licenses = state.licenses.filter((l) => Number(l.id) !== Number(id));
-      renderLisensi();
-    }
-
-    function renderLisensi() {
-      const tbody = document.getElementById('lisensiTableBody');
-      if (!tbody) return;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      tbody.innerHTML = state.licenses.map((l) => {
-        const expDate = new Date(l.masaBerlaku);
-        const isExpired = !isNaN(expDate.getTime()) && expDate < today;
-        const badgeClass = isExpired
-          ? 'bg-red-50 text-red-700 border border-red-200'
-          : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-        const statusText = isExpired ? 'Expired' : 'Aktif';
-
-        return `<tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono font-semibold">${l.nip}</td>
-          <td class="p-3 font-semibold text-slate-900">${l.nama}</td>
-          <td class="p-3">${l.jabatan}</td>
-          <td class="p-3">${l.skema}</td>
-          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(l.masaBerlaku)}</td>
-          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${statusText}</span></td>
-          <td class="p-3 text-right no-print"><button onclick="deleteLisensi(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data lisensi.</td></tr>';
     }
 
     function formatDateDDMMYYYY(val) {
