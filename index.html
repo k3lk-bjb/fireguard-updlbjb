@@ -1142,8 +1142,13 @@
 
     function closePublicScan() {
       document.getElementById('publicScanView').classList.add('hidden');
-      document.getElementById('mainAppShell').classList.remove('hidden');
       window.history.replaceState({}, document.title, getBaseUrl());
+      if (state.currentUser) {
+        document.getElementById('mainAppShell').classList.remove('hidden');
+      } else {
+        document.getElementById('mainAppShell').classList.add('hidden');
+        document.getElementById('loginOverlay').classList.remove('hidden');
+      }
     }
 
     function checkUrlScanParams() {
@@ -2411,6 +2416,28 @@
 
     async function loadDataFromGAS() {
       const statusEl = document.getElementById('connStatus');
+      const params = new URLSearchParams(window.location.search);
+      const isPublicScan = (params.get('scan') === 'titik' || params.get('scan') === 'aset') && params.get('kode');
+
+      // 1. Tampilkan cache lokal seketika jika tersedia (mempercepat load hasil scan QR)
+      try {
+        const cached = localStorage.getItem('fireguard_cache_data');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          state.locations = parsed.locations || [];
+          state.assets = parsed.assets || [];
+          state.users = parsed.users || [];
+          state.inspections = parsed.inspections || [];
+          state.licenses = parsed.licenses || [...FALLBACK_LICENSES];
+          if (isPublicScan) {
+            state.selectedQrTitikIds = new Set(state.locations.map((l) => Number(l.id)));
+            state.selectedQrAssetIds = new Set(state.assets.map((a) => Number(a.id)));
+            checkUrlScanParams();
+          }
+        }
+      } catch (e) {}
+
+      // 2. Sinkronisasi data terbaru dari Google Apps Script
       try {
         const res = await fetch(GAS_API_URL + '?action=all');
         const data = await res.json();
@@ -2420,6 +2447,15 @@
           state.users = data.users || [];
           state.inspections = data.inspections || [];
           state.licenses = data.licenses || [...FALLBACK_LICENSES];
+          try {
+            localStorage.setItem('fireguard_cache_data', JSON.stringify({
+              locations: state.locations,
+              assets: state.assets,
+              users: state.users,
+              inspections: state.inspections,
+              licenses: state.licenses
+            }));
+          } catch (e) {}
           statusEl.textContent = 'Terhubung ke GAS (Live)';
           statusEl.className = 'mt-2 font-semibold text-emerald-400';
         } else {
@@ -2427,10 +2463,12 @@
         }
       } catch (err) {
         console.warn('Gagal fetch GAS, menggunakan data fallback sementara:', err);
-        state.locations = [...FALLBACK_LOCATIONS];
-        state.assets = [...FALLBACK_ASSETS];
-        state.users = [...FALLBACK_USERS];
-        state.inspections = [...FALLBACK_INSPECTIONS];
+        if (!state.locations.length) {
+          state.locations = [...FALLBACK_LOCATIONS];
+          state.assets = [...FALLBACK_ASSETS];
+          state.users = [...FALLBACK_USERS];
+          state.inspections = [...FALLBACK_INSPECTIONS];
+        }
         statusEl.textContent = 'Mode Offline / Fallback';
         statusEl.className = 'mt-2 font-semibold text-amber-400';
       }
