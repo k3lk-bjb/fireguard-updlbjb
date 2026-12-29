@@ -15,7 +15,23 @@
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans">
-  <div class="min-h-screen flex flex-col md:flex-row">
+
+  <!-- LAMAN PUBLIK HASIL SCAN QR DARI KAMERA HP BIASA -->
+  <div id="publicScanView" class="hidden min-h-screen bg-slate-100 p-4 flex items-center justify-center">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] text-slate-400">FireGuard — UPDL Banjarbaru</p>
+          <h2 id="pubScanTitle" class="font-bold text-sm">Detail Scan QR</h2>
+        </div>
+        <button onclick="closePublicScan()" class="text-xs px-3 py-1.5 bg-slate-800 rounded-lg hover:bg-slate-700">Tutup</button>
+      </div>
+      <div id="pubScanContent" class="p-5 space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- APP SHELL UTAMA -->
+  <div id="mainAppShell" class="min-h-screen flex flex-col md:flex-row">
     <!-- SIDEBAR -->
     <aside class="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0 no-print">
       <div class="p-5 border-b border-slate-800">
@@ -24,7 +40,7 @@
       </div>
       <nav class="p-3 space-y-1 flex-1" id="sidebarNav">
         <button data-menu="dashboard" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium bg-red-600 text-white">Dashboard</button>
-        <button data-menu="aset" id="navDataAset" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Data Aset (Admin)</button>
+        <button data-menu="aset" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Data Aset (Admin)</button>
         <button data-menu="inspeksi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Inspeksi</button>
         <button data-menu="laporan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Laporan</button>
         <button data-menu="pengaturan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Pengaturan</button>
@@ -32,7 +48,7 @@
       <div class="p-4 border-t border-slate-800 text-xs">
         <p class="font-semibold text-white">Ahmad Fauzi</p>
         <p class="text-slate-400">Admin / HSE</p>
-        <p id="connStatus" class="mt-2 font-semibold text-amber-400">Mode Demo</p>
+        <p id="connStatus" class="mt-2 font-semibold text-amber-400">Menghubungkan GAS...</p>
       </div>
     </aside>
 
@@ -45,13 +61,9 @@
           <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-200 text-slate-700">UPDL Banjarbaru</span>
         </div>
 
-        <!-- Ringkasan Per Kategori Utama: APAR, APAT, HIDRAN -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="dashCategorySummary"></div>
-
-        <!-- 8 Kartu KPI -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="kpiCards"></div>
 
-        <!-- Jumlah Unit Per Jenis (APAR, HIDRAN, APAT) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="text-sm font-bold text-slate-900 mb-3 border-b pb-2">Jumlah Unit per Jenis APAR / APAB</h3>
@@ -145,10 +157,7 @@
             </div>
             <button onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">Cetak Semua (Bulk Print)</button>
           </div>
-
-          <!-- Bulk Preview Label Titik 60x30mm -->
           <div id="qrBulk-titik" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-          <!-- Bulk Preview Label Aset 70x45mm -->
           <div id="qrBulk-aset" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
       </section>
@@ -159,7 +168,6 @@
           <h2 class="text-xl font-bold text-slate-900">Inspeksi (Khusus Scan QR Label Titik 60×30 mm)</h2>
         </div>
 
-        <!-- Panel Scan QR -->
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-sm">
           <div class="flex flex-wrap items-center gap-3">
             <button onclick="simulateQrScan('60x30', 'LOC-SRV-001')" class="px-4 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700">Scan QR Titik APAR (60×30 mm)</button>
@@ -169,7 +177,6 @@
           <p id="scanErrorMsg" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold"></p>
         </div>
 
-        <!-- Status Titik: Belum vs Sudah Diperiksa -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
             <h3 class="text-sm font-bold text-amber-700 mb-2">Titik Belum Diperiksa Bulan Ini</h3>
@@ -181,7 +188,6 @@
           </div>
         </div>
 
-        <!-- Form Inspeksi Dinamis (Muncul setelah Scan QR 60x30mm valid) -->
         <div id="inspectionFormWrapper" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-sm">
           <div class="flex justify-between items-center border-b pb-3">
             <div>
@@ -192,6 +198,7 @@
           </div>
           <input type="hidden" id="inspAssetId" />
           <input type="hidden" id="inspAssetCategory" />
+          <input type="hidden" id="inspLokasiKode" />
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
               <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Inspektor</label>
@@ -202,16 +209,11 @@
               <input id="inspNote" type="text" placeholder="Catatan hasil inspeksi..." class="w-full p-2 border border-slate-300 rounded-xl" />
             </div>
           </div>
-
-          <!-- Dynamic Checklist Container (APAR/APAB vs HIDRAN) -->
           <div id="dynamicChecklistArea" class="space-y-3"></div>
-
-          <!-- Foto Kondisi -->
           <div class="p-3 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-xs">
             <label class="block font-bold text-slate-700 mb-1">Foto Kondisi Saat Inspeksi (Wajib via Kamera)</label>
             <input id="inspPhoto" type="file" accept="image/*" capture="environment" class="text-xs" />
           </div>
-
           <div class="flex items-center gap-4">
             <button onclick="submitInspection()" class="px-5 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700">Simpan Inspeksi</button>
             <span id="inspMsg" class="text-sm font-semibold"></span>
@@ -272,8 +274,6 @@
           </div>
           <table id="lapTable" class="w-full text-xs border-collapse border border-slate-800"></table>
           <p id="lapResume" class="mt-3 text-xs text-slate-800"></p>
-
-          <!-- Pengesahan -->
           <div class="mt-8 flex justify-end text-xs text-slate-900">
             <div class="text-center w-64">
               <p id="ttdLokasiTgl">Banjarbaru, 29/12/2026</p>
@@ -410,16 +410,17 @@
   </div>
 
   <script>
-    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyzDZDuLCkHlbmgW_hgI5C7QT0f-c3YVTBHfuE79jiU757-3IOtXiskuEhCJoY05UiT/exec"; // Tempel URL Web App /exec Google Apps Script di sini
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyzDZDuLCkHlbmgW_hgI5C7QT0f-c3YVTBHfuE79jiU757-3IOtXiskuEhCJoY05UiT/exec";
+    const BULAN_MAP = { 1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni', 7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember' };
 
-    const DEMO_LOCATIONS = [
+    const FALLBACK_LOCATIONS = [
       { id: 1, kodeTitik: 'LOC-SRV-001', gedung: 'Gedung Utama', lantai: 'Lt. 2', detail: 'Depan Ruang Server', status: 'Aktif', lat: -3.4421, lng: 114.8312, ket: 'Gantung Dinding' },
       { id: 2, kodeTitik: 'LOC-PNL-002', gedung: 'Gedung Utama', lantai: 'Lt. 1', detail: 'Samping Panel MDP', status: 'Aktif', lat: -3.4423, lng: 114.8315, ket: 'Box Kaca' },
       { id: 3, kodeTitik: 'LOC-GDG-003', gedung: 'Workshop', lantai: 'Lt. 1', detail: 'Pintu Utama Gudang', status: 'Aktif', lat: -3.4428, lng: 114.8309, ket: 'Stand Lantai' },
       { id: 4, kodeTitik: 'LOC-HYD-001', gedung: 'Area Luar', lantai: 'Halaman', detail: 'Parkir Timur Gedung', status: 'Aktif', lat: -3.4420, lng: 114.8320, ket: 'Outdoor Pillar' }
     ];
 
-    const DEMO_ASSETS = [
+    const FALLBACK_ASSETS = [
       { id: 1, lokasiId: 1, kodeAset: 'APAR-SRV-001', kategori: 'APAR', subJenis: 'CO2', spesifikasi: '5 kg', kelas: 'B/C', merk: 'Servvo', tahun: 2023, expired: '2028-05-15', status: 'Siap Pakai', cadangan: false },
       { id: 2, lokasiId: 2, kodeAset: 'APAR-PNL-002', kategori: 'APAR', subJenis: 'Powder', spesifikasi: '6 kg', kelas: 'A/B/C', merk: 'Chubb', tahun: 2022, expired: '2026-12-01', status: 'Perlu Refill', cadangan: false },
       { id: 3, lokasiId: 3, kodeAset: 'APAB-GDA-001', kategori: 'APAB', subJenis: 'Powder', spesifikasi: '25 kg', kelas: 'A/B/C', merk: 'Yamato', tahun: 2024, expired: '2029-08-01', status: 'Cadangan Siap', cadangan: true },
@@ -427,39 +428,122 @@
       { id: 5, lokasiId: 4, kodeAset: 'HYD-BOX-001', kategori: 'HIDRAN', subJenis: 'Outdoor Pillar & Box', spesifikasi: 'Selang 30m', kelas: '-', merk: 'Hoos', tahun: 2021, expired: '-', status: 'Siap Pakai', cadangan: false }
     ];
 
-    const DEMO_USERS = [
+    const FALLBACK_USERS = [
       { id: 1, nama: 'Ahmad Fauzi', email: 'ahmad.fauzi@pln.co.id', role: 'Admin / HSE', status: 'Aktif' },
       { id: 2, nama: 'Budi Santoso', email: 'budi.santoso@pln.co.id', role: 'Inspektor', status: 'Aktif' },
       { id: 3, nama: 'Siti Aminah', email: 'siti.aminah@pln.co.id', role: 'Viewer', status: 'Aktif' }
     ];
 
-    const DEMO_INSPECTIONS = [
-      { assetId: 1, bulan: 12, tahun: 2026, inspektor: 'Ahmad Fauzi', statusAkhir: 'Siap Pakai', catatan: 'Lengkap & baik.', checklistJson: JSON.stringify({ tekanan: 'OK', pin: 'OK', selang: 'OK', handle: 'OK' }) },
-      { assetId: 5, bulan: 12, tahun: 2026, inspektor: 'Budi Santoso', statusAkhir: 'Siap Pakai', catatan: 'Pillar, box, hose, nozzle baik.', checklistJson: JSON.stringify({ pillar_seal: 'OK', pillar_valve: 'OK', pillar_kopl: 'OK', pillar_fisik: 'OK', box_pintu: 'OK', box_fisik: 'OK', hose_seal: 'OK', hose_kopl: 'OK', hose_slg: 'OK', nozzle_kopl: 'OK', nozzle_seal: 'OK', nozzle_fisik: 'OK' }) }
+    const FALLBACK_INSPECTIONS = [
+      { assetId: 1, bulan: 12, tahun: 2026, tglInspeksi: '20/12/2026 09:15', inspektor: 'Ahmad Fauzi', statusAkhir: 'Siap Pakai', fotoUrl: 'https://placehold.co/400x260/10b981/ffffff?text=Foto+APAR-SRV-001', catatan: 'Lengkap & baik.', checklistJson: JSON.stringify({ tekanan: 'OK', pin: 'OK', selang: 'OK', handle: 'OK' }) },
+      { assetId: 5, bulan: 12, tahun: 2026, tglInspeksi: '19/12/2026 08:45', inspektor: 'Budi Santoso', statusAkhir: 'Siap Pakai', fotoUrl: 'https://placehold.co/400x260/10b981/ffffff?text=Foto+HYD-BOX-001', catatan: 'Pillar, box, hose, nozzle baik.', checklistJson: JSON.stringify({ pillar_seal: 'OK', pillar_valve: 'OK', pillar_kopl: 'OK', pillar_fisik: 'OK', box_pintu: 'OK', box_fisik: 'OK', hose_seal: 'OK', hose_kopl: 'OK', hose_slg: 'OK', nozzle_kopl: 'OK', nozzle_seal: 'OK', nozzle_fisik: 'OK' }) }
     ];
 
-    let state = {
-      gasUrl: GAS_API_URL.trim(),
-      locations: [...DEMO_LOCATIONS],
-      assets: [...DEMO_ASSETS],
-      users: [...DEMO_USERS],
-      inspections: [...DEMO_INSPECTIONS]
+    const state = {
+      locations: [],
+      assets: [],
+      users: [],
+      inspections: []
     };
 
-    const BULAN_MAP = { 1: 'Januari', 11: 'November', 12: 'Desember' };
-
     // Navigasi Sidebar
-    document.querySelectorAll('.nav-btn').forEach(btn => {
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('bg-red-600', 'text-white'));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('bg-red-600', 'text-white'));
         btn.classList.add('bg-red-600', 'text-white');
-        document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
-        document.getElementById('view-' + btn.dataset.menu).classList.remove('hidden');
+        document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
+        const target = document.getElementById('view-' + btn.dataset.menu);
+        if (target) target.classList.remove('hidden');
       });
     });
 
+    function getBaseUrl() {
+      return window.location.href.split('?')[0];
+    }
+
+    function openPublicScan(type, kode) {
+      const pubView = document.getElementById('publicScanView');
+      const mainShell = document.getElementById('mainAppShell');
+      const title = document.getElementById('pubScanTitle');
+      const content = document.getElementById('pubScanContent');
+
+      if (type === 'titik') {
+        const loc = state.locations.find((l) => l.kodeTitik === kode);
+        const asset = state.assets.find((a) => Number(a.lokasiId) === Number(loc?.id));
+        const insList = state.inspections.filter((i) => Number(i.assetId) === Number(asset?.id));
+        const lastIns = insList[insList.length - 1];
+
+        title.textContent = 'Hasil Inspeksi Titik: ' + kode;
+        content.innerHTML = `
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <p class="text-xs text-slate-500">Lokasi Terpasang</p>
+            <p class="font-bold text-slate-900">${loc ? loc.gedung + ' — ' + loc.detail : kode}</p>
+            <p class="text-xs text-slate-600 mt-1">Aset: <strong class="font-mono">${asset ? asset.kodeAset : 'Kosong'}</strong></p>
+          </div>
+          ${lastIns ? `
+            <div class="space-y-2">
+              <p class="text-xs font-bold text-slate-600 uppercase">Foto Kondisi Saat Inspeksi</p>
+              <img src="${lastIns.fotoUrl || 'https://placehold.co/400x260/10b981/ffffff?text=Foto+Inspeksi'}" alt="Foto Inspeksi" class="w-full h-48 object-cover rounded-xl border" />
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs space-y-1">
+                <p><strong>Status:</strong> ${lastIns.statusAkhir}</p>
+                <p><strong>Inspektor:</strong> ${lastIns.inspektor}</p>
+                <p><strong>Waktu:</strong> ${lastIns.tglInspeksi || (lastIns.bulan + '/' + lastIns.tahun)}</p>
+                <p><strong>Catatan:</strong> ${lastIns.catatan}</p>
+              </div>
+            </div>
+          ` : '<p class="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl">Belum ada riwayat inspeksi di titik ini.</p>'}
+        `;
+      } else {
+        const asset = state.assets.find((a) => a.kodeAset === kode);
+        const loc = state.locations.find((l) => Number(l.id) === Number(asset?.lokasiId));
+        const insList = state.inspections.filter((i) => Number(i.assetId) === Number(asset?.id)).reverse();
+
+        title.textContent = 'Identitas Aset: ' + kode;
+        content.innerHTML = asset ? `
+          <div class="flex justify-between items-center">
+            <span class="font-mono font-black text-lg">${asset.kodeAset}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">${asset.status}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+            <div><p class="text-slate-500">Lokasi</p><p class="font-semibold">${loc ? loc.detail : '-'}</p></div>
+            <div><p class="text-slate-500">Jenis</p><p class="font-semibold">${asset.subJenis}</p></div>
+            <div><p class="text-slate-500">Kapasitas</p><p class="font-semibold">${asset.spesifikasi}</p></div>
+            <div><p class="text-slate-500">Masa Berlaku</p><p class="font-semibold">${asset.expired}</p></div>
+          </div>
+          <div class="border-t pt-3">
+            <p class="text-xs font-bold text-slate-600 mb-2">RIWAYAT INSPEKSI</p>
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+              ${insList.length ? insList.map((i) => `
+                <div class="p-2.5 bg-slate-50 border rounded-xl text-xs">
+                  <p class="font-bold">${i.inspektor} <span class="font-normal text-slate-500">(${i.tglInspeksi || (i.bulan + '/' + i.tahun)})</span></p>
+                  <p class="text-slate-700">${i.catatan}</p>
+                </div>
+              `).join('') : '<p class="text-xs text-slate-500 italic">Belum ada riwayat inspeksi.</p>'}
+            </div>
+          </div>
+        ` : '<p class="text-red-600">Aset tidak ditemukan.</p>';
+      }
+
+      mainShell.classList.add('hidden');
+      pubView.classList.remove('hidden');
+    }
+
+    function closePublicScan() {
+      document.getElementById('publicScanView').classList.add('hidden');
+      document.getElementById('mainAppShell').classList.remove('hidden');
+    }
+
+    function checkUrlScanParams() {
+      const params = new URLSearchParams(window.location.search);
+      const scanType = params.get('scan');
+      const kode = params.get('kode');
+      if (scanType && kode) {
+        openPublicScan(scanType, kode);
+      }
+    }
+
     function switchAsetTab(tab) {
-      ['data', 'titik', 'peta', 'qr'].forEach(t => {
+      ['data', 'titik', 'peta', 'qr'].forEach((t) => {
         document.getElementById('asetSub-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('asetTabBtn-' + t).className = t === tab
           ? 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white'
@@ -476,7 +560,7 @@
     }
 
     function openAddAssetModal() {
-      document.getElementById('newAssetLoc').innerHTML = state.locations.map(l => `<option value="${l.id}">${l.kodeTitik} — ${l.detail}</option>`).join('');
+      document.getElementById('newAssetLoc').innerHTML = state.locations.map((l) => `<option value="${l.id}">${l.kodeTitik} — ${l.detail}</option>`).join('');
       document.getElementById('addAssetModal').classList.remove('hidden');
       document.getElementById('addAssetModal').classList.add('flex');
     }
@@ -486,24 +570,41 @@
       document.getElementById('addAssetModal').classList.remove('flex');
     }
 
-    function saveNewAsset(e) {
+    async function saveNewAsset(e) {
       e.preventDefault();
-      state.assets.push({
+      const payload = {
+        action: 'addAsset',
         id: Date.now(),
         lokasiId: Number(document.getElementById('newAssetLoc').value),
-        kodeAset: document.getElementById('newAssetKode').value,
+        kodeAset: document.getElementById('newAssetKode').value.trim(),
         kategori: document.getElementById('newAssetKat').value,
-        subJenis: document.getElementById('newAssetJenis').value,
-        spesifikasi: document.getElementById('newAssetKap').value,
-        kelas: document.getElementById('newAssetKelas').value || '-',
-        merk: document.getElementById('newAssetMerk').value || '-',
+        subJenis: document.getElementById('newAssetJenis').value.trim(),
+        spesifikasi: document.getElementById('newAssetKap').value.trim(),
+        kelas: document.getElementById('newAssetKelas').value.trim() || '-',
+        merk: document.getElementById('newAssetMerk').value.trim() || '-',
         tahun: Number(document.getElementById('newAssetTahun').value),
         expired: '-',
         status: 'Siap Pakai',
         cadangan: false
-      });
+      };
+      state.assets.push(payload);
       closeAddAssetModal();
       renderAll();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      } catch (err) {
+        console.warn('Offline/CORS saat addAsset:', err);
+      }
+    }
+
+    async function deleteAsset(id) {
+      state.assets = state.assets.filter((x) => Number(x.id) !== Number(id));
+      renderAll();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteAsset', id }) });
+      } catch (err) {
+        console.warn('Offline/CORS saat deleteAsset:', err);
+      }
     }
 
     function simulateQrScan(qrType, kodeTitikOrAset) {
@@ -515,8 +616,8 @@
         document.getElementById('inspectionFormWrapper').classList.add('hidden');
         return;
       }
-      const loc = state.locations.find(l => l.kodeTitik === kodeTitikOrAset);
-      const asset = state.assets.find(a => Number(a.lokasiId) === Number(loc?.id));
+      const loc = state.locations.find((l) => l.kodeTitik === kodeTitikOrAset);
+      const asset = state.assets.find((a) => Number(a.lokasiId) === Number(loc?.id));
       if (!loc || !asset) {
         errEl.textContent = 'Titik atau aset tidak ditemukan.';
         errEl.classList.remove('hidden');
@@ -528,6 +629,7 @@
     function openInspectionForm(asset, loc) {
       document.getElementById('inspAssetId').value = asset.id;
       document.getElementById('inspAssetCategory').value = asset.kategori;
+      document.getElementById('inspLokasiKode').value = loc.kodeTitik;
       document.getElementById('inspHeaderTitle').textContent = `${asset.kodeAset} (${asset.kategori}) — ${loc.kodeTitik} (${loc.detail})`;
 
       const area = document.getElementById('dynamicChecklistArea');
@@ -535,16 +637,16 @@
         area.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2"><p class="font-bold">1. PILLAR</p>
-              ${['seal','valve','kopl','fisik'].map(f => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_pillar_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
+              ${['seal','valve','kopl','fisik'].map((f) => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_pillar_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2"><p class="font-bold">2. BOX</p>
-              ${['pintu','fisik'].map(f => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_box_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
+              ${['pintu','fisik'].map((f) => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_box_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2"><p class="font-bold">3. HOSE</p>
-              ${['seal','kopl','slg'].map(f => `<label class="flex justify-between items-center"><span>${f === 'slg' ? 'SELANG' : f.toUpperCase()}</span><select id="chk_hose_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
+              ${['seal','kopl','slg'].map((f) => `<label class="flex justify-between items-center"><span>${f === 'slg' ? 'SELANG' : f.toUpperCase()}</span><select id="chk_hose_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
             </div>
             <div class="p-3 bg-slate-50 rounded-xl border space-y-2"><p class="font-bold">4. NOZZLE</p>
-              ${['kopl','seal','fisik'].map(f => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_nozzle_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
+              ${['kopl','seal','fisik'].map((f) => `<label class="flex justify-between items-center"><span>${f.toUpperCase()}</span><select id="chk_nozzle_${f}" class="p-1 border rounded bg-white"><option value="OK">Baik (✓)</option><option value="NOK">Tidak Baik (✕)</option></select></label>`).join('')}
             </div>
           </div>
         `;
@@ -570,45 +672,75 @@
     function submitInspection() {
       const assetId = Number(document.getElementById('inspAssetId').value);
       const kat = document.getElementById('inspAssetCategory').value;
-      const asset = state.assets.find(a => Number(a.id) === assetId);
-      let checklist = {};
+      const lokasiKode = document.getElementById('inspLokasiKode').value;
+      const asset = state.assets.find((a) => Number(a.id) === assetId);
+      const checklist = {};
+
       if (kat === 'HIDRAN') {
         ['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik','box_pintu','box_fisik','hose_seal','hose_kopl','hose_slg','nozzle_kopl','nozzle_seal','nozzle_fisik']
-          .forEach(k => checklist[k] = document.getElementById('chk_' + k).value);
+          .forEach((k) => { checklist[k] = document.getElementById('chk_' + k).value; });
       } else {
         ['ketersediaan','fisik','tekanan','pin','selang','handle','aksesibilitas','label','segitiga']
-          .forEach(k => checklist[k] = document.getElementById('chk_' + k).value);
+          .forEach((k) => { checklist[k] = document.getElementById('chk_' + k).value; });
       }
+
       const statusAkhir = Object.values(checklist).includes('NOK') ? 'Perlu Refill' : 'Siap Pakai';
-      if (asset) asset.status = statusAkhir;
-      state.inspections = state.inspections.filter(i => !(Number(i.assetId) === assetId && i.bulan === 12 && i.tahun === 2026));
-      state.inspections.push({
-        assetId, bulan: 12, tahun: 2026,
-        inspektor: document.getElementById('inspName').value || 'Inspektor',
-        statusAkhir,
-        catatan: document.getElementById('inspNote').value || 'Inspeksi selesai.',
-        checklistJson: JSON.stringify(checklist)
-      });
-      document.getElementById('inspMsg').textContent = `Tersimpan! Status ${asset?.kodeAset}: ${statusAkhir}`;
-      document.getElementById('inspMsg').className = 'text-sm font-semibold text-emerald-600';
-      renderAll();
+      const inspektor = document.getElementById('inspName').value || 'Inspektor';
+      const catatan = document.getElementById('inspNote').value || 'Inspeksi selesai.';
+      const msgEl = document.getElementById('inspMsg');
+
+      const sendToGas = async (fotoUrl) => {
+        if (asset) asset.status = statusAkhir;
+        state.inspections = state.inspections.filter((i) => !(Number(i.assetId) === assetId && Number(i.bulan) === 12 && Number(i.tahun) === 2026));
+        state.inspections.push({
+          assetId, bulan: 12, tahun: 2026,
+          tglInspeksi: new Date().toLocaleString('id-ID'),
+          inspektor, statusAkhir, catatan, fotoUrl,
+          checklistJson: JSON.stringify(checklist)
+        });
+        renderAll();
+        try {
+          await fetch(GAS_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'saveInspection', qrType: '60x30',
+              assetId, kodeAset: asset?.kodeAset || '', lokasiKode,
+              inspektor, checklist, fotoUrl, statusAkhir, catatan
+            })
+          });
+          msgEl.textContent = `Tersimpan ke GAS! Status ${asset?.kodeAset}: ${statusAkhir}`;
+          msgEl.className = 'text-sm font-semibold text-emerald-600';
+        } catch (err) {
+          msgEl.textContent = `Tersimpan lokal (mode offline). Status ${asset?.kodeAset}: ${statusAkhir}`;
+          msgEl.className = 'text-sm font-semibold text-amber-600';
+        }
+      };
+
+      const file = document.getElementById('inspPhoto').files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => sendToGas(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        sendToGas('https://placehold.co/400x260/10b981/ffffff?text=Foto+' + (asset?.kodeAset || 'Inspeksi'));
+      }
     }
 
     function renderAll() {
-      const totalTitik = state.locations.filter(l => l.status === 'Aktif').length;
-      const inspectedIds = new Set(state.inspections.filter(i => i.bulan === 12 && i.tahun === 2026).map(i => Number(i.assetId)));
-      const sudahDiperiksa = state.assets.filter(a => inspectedIds.has(Number(a.id))).length;
+      const totalTitik = state.locations.filter((l) => l.status === 'Aktif').length;
+      const inspectedIds = new Set(state.inspections.filter((i) => Number(i.bulan) === 12 && Number(i.tahun) === 2026).map((i) => Number(i.assetId)));
+      const sudahDiperiksa = state.assets.filter((a) => inspectedIds.has(Number(a.id))).length;
       const belumDiperiksa = state.assets.length - sudahDiperiksa;
-      const siap = state.assets.filter(a => a.status === 'Siap Pakai').length;
-      const tidakSiap = state.assets.filter(a => ['Tidak Siap', 'Perlu Refill', 'Perlu Perbaikan'].includes(a.status)).length;
-      const expired = state.assets.filter(a => a.expired !== '-' && new Date(a.expired) < new Date()).length;
-      const cadangan = state.assets.filter(a => a.cadangan).length;
-      const refill = state.assets.filter(a => a.status === 'Perlu Refill' || a.status === 'Perlu Perbaikan').length;
+      const siap = state.assets.filter((a) => a.status === 'Siap Pakai').length;
+      const tidakSiap = state.assets.filter((a) => ['Tidak Siap', 'Perlu Refill', 'Perlu Perbaikan'].includes(a.status)).length;
+      const expired = state.assets.filter((a) => a.expired !== '-' && new Date(a.expired) < new Date()).length;
+      const cadangan = state.assets.filter((a) => Boolean(a.cadangan)).length;
+      const refill = state.assets.filter((a) => a.status === 'Perlu Refill' || a.status === 'Perlu Perbaikan').length;
 
       // Dashboard Category Summary
-      const cApar = state.assets.filter(a => ['APAR','APAB'].includes(a.kategori)).length;
-      const cApat = state.assets.filter(a => a.kategori === 'APAT').length;
-      const cHidran = state.assets.filter(a => a.kategori === 'HIDRAN').length;
+      const cApar = state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori)).length;
+      const cApat = state.assets.filter((a) => a.kategori === 'APAT').length;
+      const cHidran = state.assets.filter((a) => a.kategori === 'HIDRAN').length;
       document.getElementById('dashCategorySummary').innerHTML = `
         <div class="bg-red-50 border border-red-200 p-4 rounded-2xl"><p class="text-xs font-semibold text-red-700">APAR / APAB</p><p class="text-2xl font-black text-red-800">${cApar} Unit</p></div>
         <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl"><p class="text-xs font-semibold text-amber-700">APAT</p><p class="text-2xl font-black text-amber-800">${cApat} Unit</p></div>
@@ -630,13 +762,13 @@
       // Breakdown per Jenis
       const countByJenis = (arr) => arr.reduce((acc, a) => { acc[a.subJenis] = (acc[a.subJenis] || 0) + 1; return acc; }, {});
       const renderBreakdown = (obj) => Object.entries(obj).map(([k, v]) => `<div class="flex justify-between py-1 border-b border-slate-100"><span>${k}</span><span class="font-bold">${v}</span></div>`).join('') || '<p class="text-slate-400">-</p>';
-      document.getElementById('breakdownApar').innerHTML = renderBreakdown(countByJenis(state.assets.filter(a => ['APAR','APAB'].includes(a.kategori))));
-      document.getElementById('breakdownHidran').innerHTML = renderBreakdown(countByJenis(state.assets.filter(a => a.kategori === 'HIDRAN')));
-      document.getElementById('breakdownApat').innerHTML = renderBreakdown(countByJenis(state.assets.filter(a => a.kategori === 'APAT')));
+      document.getElementById('breakdownApar').innerHTML = renderBreakdown(countByJenis(state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori))));
+      document.getElementById('breakdownHidran').innerHTML = renderBreakdown(countByJenis(state.assets.filter((a) => a.kategori === 'HIDRAN')));
+      document.getElementById('breakdownApat').innerHTML = renderBreakdown(countByJenis(state.assets.filter((a) => a.kategori === 'APAT')));
 
       // Tabel Data Aset
-      document.getElementById('assetTableBody').innerHTML = state.assets.map(a => {
-        const loc = state.locations.find(l => Number(l.id) === Number(a.lokasiId));
+      document.getElementById('assetTableBody').innerHTML = state.assets.map((a) => {
+        const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
         return `<tr class="hover:bg-slate-50">
           <td class="p-3 font-mono font-semibold">${loc?.kodeTitik || '-'}</td>
           <td class="p-3">${loc?.detail || '-'}</td>
@@ -647,12 +779,12 @@
           <td class="p-3">${a.kelas}</td>
           <td class="p-3">${a.merk}</td>
           <td class="p-3">${a.tahun}</td>
-          <td class="p-3 text-right"><button onclick="state.assets=state.assets.filter(x=>x.id!==${a.id});renderAll()" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
+          <td class="p-3 text-right"><button onclick="deleteAsset(${a.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
         </tr>`;
       }).join('');
 
       // Tabel Titik Lokasi
-      document.getElementById('locationTableBody').innerHTML = state.locations.map(l => `
+      document.getElementById('locationTableBody').innerHTML = state.locations.map((l) => `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-mono font-bold">${l.kodeTitik}</td>
           <td class="p-3">${l.gedung}</td>
@@ -660,12 +792,12 @@
           <td class="p-3">${l.detail}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${l.status}</span></td>
           <td class="p-3 font-mono">${l.lat}, ${l.lng}</td>
-          <td class="p-3">${l.ket}</td>
+          <td class="p-3">${l.ket || '-'}</td>
           <td class="p-3 text-right text-blue-600 font-semibold">Edit</td>
         </tr>
       `).join('');
 
-      // Peta Titik (GPS Visual)
+      // Peta Titik GPS
       document.getElementById('gpsMapCanvas').innerHTML = state.locations.map((l, idx) => {
         const left = 15 + idx * 20;
         const top = 25 + (idx % 2) * 35;
@@ -674,26 +806,28 @@
           <span class="mt-1 px-2 py-0.5 bg-slate-900 text-white text-[10px] font-mono rounded shadow">${l.kodeTitik}</span>
         </div>`;
       }).join('');
-      document.getElementById('gpsListCards').innerHTML = state.locations.map(l =>
+      document.getElementById('gpsListCards').innerHTML = state.locations.map((l) =>
         `<div class="p-2.5 bg-slate-50 border rounded-xl"><p class="font-mono font-bold">${l.kodeTitik}</p><p>${l.detail}</p><p class="text-[10px] text-slate-500">${l.lat}, ${l.lng}</p></div>`
       ).join('');
 
-      // Bulk Label QR Titik (60x30mm)
-      document.getElementById('qrBulk-titik').innerHTML = state.locations.map(l => `
-        <div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2 flex items-center gap-3 mx-auto" style="width: 60mm; height: 30mm;">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${l.kodeTitik}" alt="QR" class="w-20 h-20 shrink-0" />
+      // Bulk Label QR (Berisi URL lengkap untuk scan kamera HP biasa)
+      const baseUrl = getBaseUrl();
+      document.getElementById('qrBulk-titik').innerHTML = state.locations.map((l) => {
+        const qrData = encodeURIComponent(`${baseUrl}?scan=titik&kode=${l.kodeTitik}`);
+        return `<div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2 flex items-center gap-3 mx-auto" style="width: 60mm; height: 30mm;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${qrData}" alt="QR" class="w-20 h-20 shrink-0" />
           <div class="min-w-0 leading-tight space-y-0.5">
             <p class="font-mono font-black text-[13px] whitespace-nowrap">${l.kodeTitik}</p>
             <p class="text-[9px] text-slate-700 leading-snug">${l.detail}</p>
             <p class="text-[9px] font-bold text-red-700 pt-0.5 border-t border-slate-200">UPDL Banjarbaru</p>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
 
-      // Bulk Label QR Aset (70x45mm)
-      document.getElementById('qrBulk-aset').innerHTML = state.assets.map(a => `
-        <div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2.5 flex items-center gap-3 mx-auto" style="width: 70mm; height: 45mm;">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${a.kodeAset}" alt="QR" class="w-28 h-28 shrink-0" />
+      document.getElementById('qrBulk-aset').innerHTML = state.assets.map((a) => {
+        const qrData = encodeURIComponent(`${baseUrl}?scan=aset&kode=${a.kodeAset}`);
+        return `<div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2.5 flex items-center gap-3 mx-auto" style="width: 70mm; height: 45mm;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}" alt="QR" class="w-28 h-28 shrink-0" />
           <div class="text-left leading-snug space-y-0.5">
             <p class="font-mono font-black text-xs text-slate-900">${a.kodeAset}</p>
             <p class="text-[10px]"><strong>Jenis:</strong> ${a.subJenis}</p>
@@ -701,14 +835,14 @@
             <p class="text-[8px] italic text-slate-500">Scan untuk lihat data aset</p>
             <p class="text-[10px] font-bold text-red-700 pt-1 border-t border-slate-200">UPDL Banjarbaru</p>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
 
-      // Daftar Inspeksi: Belum vs Sudah Diperiksa
-      const belumList = state.assets.filter(a => !inspectedIds.has(Number(a.id)));
-      const sudahList = state.assets.filter(a => inspectedIds.has(Number(a.id)));
-      document.getElementById('listBelumDiperiksa').innerHTML = belumList.map(a => `<div class="p-2 bg-amber-50 border border-amber-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-amber-700 font-semibold">Belum</span></div>`).join('') || '<p class="text-slate-400">Semua sudah diperiksa.</p>';
-      document.getElementById('listSudahDiperiksa').innerHTML = sudahList.map(a => `<div class="p-2 bg-emerald-50 border border-emerald-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-emerald-700 font-semibold">Sudah</span></div>`).join('') || '<p class="text-slate-400">Belum ada.</p>';
+      // Daftar Inspeksi Belum vs Sudah
+      const belumList = state.assets.filter((a) => !inspectedIds.has(Number(a.id)));
+      const sudahList = state.assets.filter((a) => inspectedIds.has(Number(a.id)));
+      document.getElementById('listBelumDiperiksa').innerHTML = belumList.map((a) => `<div class="p-2 bg-amber-50 border border-amber-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-amber-700 font-semibold">Belum</span></div>`).join('') || '<p class="text-slate-400">Semua sudah diperiksa.</p>';
+      document.getElementById('listSudahDiperiksa').innerHTML = sudahList.map((a) => `<div class="p-2 bg-emerald-50 border border-emerald-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-emerald-700 font-semibold">Sudah</span></div>`).join('') || '<p class="text-slate-400">Belum ada.</p>';
 
       renderLaporan();
       renderPengaturan();
@@ -732,13 +866,13 @@
       document.getElementById('lapTitle').textContent = kat === 'HIDRAN' ? 'MONITORING KONDISI HIDRAN' : kat === 'APAT' ? 'MONITORING KONDISI APAT' : 'MONITORING KONDISI APAR';
       document.getElementById('lapSubtitle').textContent = `UPDL Banjarbaru Periode ${BULAN_MAP[bln] || bln} ${thn}`;
 
-      const rows = state.assets.filter(a => kat === 'APAR_APAB' ? ['APAR', 'APAB'].includes(a.kategori) : a.kategori === kat);
+      const rows = state.assets.filter((a) => kat === 'APAR_APAB' ? ['APAR', 'APAB'].includes(a.kategori) : a.kategori === kat);
 
       if (kat === 'HIDRAN') {
         const tbody = rows.map((a, idx) => {
-          const ins = state.inspections.find(i => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+          const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
           const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
-          const ev = (keys) => !ins ? '-' : keys.every(k => chk[k] === 'OK') ? 'OK' : 'NOK';
+          const ev = (keys) => !ins ? '-' : keys.every((k) => chk[k] === 'OK') ? 'OK' : 'NOK';
           return `<tr>
             <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
             <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
@@ -762,7 +896,7 @@
 
       let ok = 0, belum = 0;
       const tbody = rows.map((a, idx) => {
-        const ins = state.inspections.find(i => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+        const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
         if (ins) { if (a.status === 'Siap Pakai') ok++; } else { belum++; }
         const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
         return `<tr>
@@ -795,7 +929,7 @@
     }
 
     function openEditUser(id) {
-      const u = state.users.find(x => Number(x.id) === Number(id));
+      const u = state.users.find((x) => Number(x.id) === Number(id));
       if (!u) return;
       document.getElementById('editUserId').value = u.id;
       document.getElementById('editUserNama').value = u.nama;
@@ -811,21 +945,28 @@
       document.getElementById('editUserModal').classList.remove('flex');
     }
 
-    function saveUserChanges(e) {
+    async function saveUserChanges(e) {
       e.preventDefault();
       const id = Number(document.getElementById('editUserId').value);
-      state.users = state.users.map(u => Number(u.id) === id ? {
-        ...u,
-        nama: document.getElementById('editUserNama').value,
-        email: document.getElementById('editUserEmail').value,
+      const payload = {
+        action: 'updateUser',
+        id,
+        nama: document.getElementById('editUserNama').value.trim(),
+        email: document.getElementById('editUserEmail').value.trim(),
         role: document.getElementById('editUserRole').value
-      } : u);
+      };
+      state.users = state.users.map((u) => Number(u.id) === id ? { ...u, ...payload } : u);
       closeEditUser();
       renderPengaturan();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      } catch (err) {
+        console.warn('Offline/CORS saat updateUser:', err);
+      }
     }
 
     function renderPengaturan() {
-      document.getElementById('userTableBody').innerHTML = state.users.map(u => `
+      document.getElementById('userTableBody').innerHTML = state.users.map((u) => `
         <tr class="hover:bg-slate-50">
           <td class="p-4 font-semibold text-slate-900">${u.nama}</td>
           <td class="p-4 text-slate-600">${u.email}</td>
@@ -836,17 +977,45 @@
       `).join('');
 
       const menus = ['Dashboard', 'Data Aset (Admin)', 'Inspeksi', 'Laporan', 'Pengaturan'];
-      document.getElementById('matrixTableBody').innerHTML = menus.map(m => `
+      document.getElementById('matrixTableBody').innerHTML = menus.map((m) => `
         <tr class="hover:bg-slate-50">
           <td class="p-4 font-semibold text-slate-900">${m}</td>
           <td class="p-4 text-center border-l border-slate-200"><input type="checkbox" checked /> <input type="checkbox" checked /> <input type="checkbox" checked /> <input type="checkbox" checked /></td>
-          <td class="p-4 text-center border-l border-slate-200"><input type="checkbox" checked /> <input type="checkbox" ${m==='Inspeksi'?'checked':''} /> <input type="checkbox" ${m==='Inspeksi'?'checked':''} /> <input type="checkbox" /></td>
-          <td class="p-4 text-center border-l border-slate-200"><input type="checkbox" ${['Dashboard','Laporan'].includes(m)?'checked':''} /> <input type="checkbox" /> <input type="checkbox" /> <input type="checkbox" /></td>
+          <td class="p-4 text-center border-l border-slate-200"><input type="checkbox" checked /> <input type="checkbox" ${m === 'Inspeksi' ? 'checked' : ''} /> <input type="checkbox" ${m === 'Inspeksi' ? 'checked' : ''} /> <input type="checkbox" /></td>
+          <td class="p-4 text-center border-l border-slate-200"><input type="checkbox" ${['Dashboard', 'Laporan'].includes(m) ? 'checked' : ''} /> <input type="checkbox" /> <input type="checkbox" /> <input type="checkbox" /></td>
         </tr>
       `).join('');
     }
 
-    renderAll();
+    async function loadDataFromGAS() {
+      const statusEl = document.getElementById('connStatus');
+      try {
+        const res = await fetch(GAS_API_URL + '?action=all');
+        const data = await res.json();
+        if (data.status === 'ok') {
+          state.locations = data.locations || [];
+          state.assets = data.assets || [];
+          state.users = data.users || [];
+          state.inspections = data.inspections || [];
+          statusEl.textContent = 'Terhubung ke GAS (Live)';
+          statusEl.className = 'mt-2 font-semibold text-emerald-400';
+        } else {
+          throw new Error(data.message || 'Response GAS tidak valid');
+        }
+      } catch (err) {
+        console.warn('Gagal fetch GAS, menggunakan data fallback sementara:', err);
+        state.locations = [...FALLBACK_LOCATIONS];
+        state.assets = [...FALLBACK_ASSETS];
+        state.users = [...FALLBACK_USERS];
+        state.inspections = [...FALLBACK_INSPECTIONS];
+        statusEl.textContent = 'Mode Offline / Fallback';
+        statusEl.className = 'mt-2 font-semibold text-amber-400';
+      }
+      renderAll();
+      checkUrlScanParams();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDataFromGAS);
   </script>
 </body>
 </html>
