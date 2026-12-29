@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FireGuard UPDL Banjarbaru — Monitoring Proteksi Kebakaran</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -173,10 +174,12 @@
 
         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-sm">
           <div class="flex flex-wrap items-center gap-3">
-            <button onclick="simulateQrScan('60x30', 'LOC-SRV-001')" class="px-4 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700">Scan QR Titik APAR (60×30 mm)</button>
-            <button onclick="simulateQrScan('60x30', 'LOC-HYD-001')" class="px-4 py-2.5 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700">Scan QR Titik HIDRAN (60×30 mm)</button>
-            <button onclick="simulateQrScan('70x45', 'APAR-SRV-001')" class="px-4 py-2.5 bg-slate-200 text-slate-700 font-semibold rounded-xl hover:bg-slate-300">Uji Scan QR Aset 70×45 mm (Ditolak)</button>
+            <button onclick="openQrScannerModal()" class="px-5 py-3 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 shadow flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+              Scan QR Code Titik (60×30 mm)
+            </button>
           </div>
+          <p class="text-xs text-slate-500">Gunakan kamera untuk memindai QR Code pada Label Titik (60×30 mm). QR Label Aset (70×45 mm) akan ditolak otomatis.</p>
           <p id="scanErrorMsg" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold"></p>
         </div>
 
@@ -213,10 +216,24 @@
             </div>
           </div>
           <div id="dynamicChecklistArea" class="space-y-3"></div>
-          <div class="p-3 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-xs">
-            <label class="block font-bold text-slate-700 mb-1">Foto Kondisi Saat Inspeksi (Wajib via Kamera)</label>
-            <input id="inspPhoto" type="file" accept="image/*" capture="environment" class="text-xs" />
+
+          <!-- FOTO KONDISI LANGSUNG VIA KAMERA (TANPA UNGGAH FILE) -->
+          <div class="p-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-bold text-slate-700">Foto Kondisi Saat Inspeksi (Wajib Kamera Langsung)</label>
+              <div class="flex gap-2">
+                <button type="button" onclick="startPhotoCamera()" class="px-3 py-1.5 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800">Buka Kamera</button>
+                <button type="button" id="btnCapturePhoto" onclick="capturePhoto()" class="hidden px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700">Ambil Foto</button>
+                <button type="button" id="btnRetakePhoto" onclick="startPhotoCamera()" class="hidden px-3 py-1.5 bg-amber-600 text-white font-semibold rounded-lg hover:bg-amber-700">Foto Ulang</button>
+              </div>
+            </div>
+            <p class="text-[11px] text-slate-500">Fitur unggah dari memori/galeri HP dinonaktifkan. Foto wajib diambil langsung menggunakan kamera.</p>
+            <video id="inspCameraVideo" autoplay playsinline class="hidden w-full max-w-sm rounded-xl border border-slate-300 bg-black"></video>
+            <canvas id="inspCameraCanvas" class="hidden"></canvas>
+            <img id="inspPhotoPreview" alt="Preview Foto Inspeksi" class="hidden w-full max-w-sm rounded-xl border border-slate-300 object-cover" />
+            <input type="hidden" id="inspPhotoData" />
           </div>
+
           <div class="flex items-center gap-4">
             <button onclick="submitInspection()" class="px-5 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700">Simpan Inspeksi</button>
             <span id="inspMsg" class="text-sm font-semibold"></span>
@@ -325,6 +342,23 @@
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- MODAL POPUP KAMERA SCAN QR -->
+  <div id="qrScannerModal" class="fixed inset-0 z-50 bg-black/70 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-sm">Scan QR Code Titik (60×30 mm)</h3>
+          <p class="text-[11px] text-slate-400">Arahkan kamera ke stiker QR Label Titik</p>
+        </div>
+        <button onclick="closeQrScannerModal()" class="text-slate-300 hover:text-white font-bold text-lg">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div id="qrReader" class="w-full rounded-xl overflow-hidden bg-slate-900"></div>
+        <p id="qrModalStatus" class="text-xs text-center text-slate-600">Meminta izin kamera...</p>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL TAMBAH ASET -->
@@ -506,7 +540,8 @@
       inspections: []
     };
 
-    // Navigasi Sidebar
+    let html5QrCodeInstance = null;
+    let photoCameraStream = null;
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('bg-red-600', 'text-white'));
@@ -800,7 +835,151 @@
     }
 
     function closeInspectionForm() {
+      stopPhotoCamera();
       document.getElementById('inspectionFormWrapper').classList.add('hidden');
+    }
+
+    async function openQrScannerModal() {
+      const errEl = document.getElementById('scanErrorMsg');
+      errEl.classList.add('hidden');
+      const modal = document.getElementById('qrScannerModal');
+      const statusEl = document.getElementById('qrModalStatus');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      statusEl.textContent = 'Mengaktifkan kamera belakang...';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        statusEl.textContent = 'Library scanner belum termuat. Periksa koneksi internet.';
+        return;
+      }
+
+      try {
+        html5QrCodeInstance = new Html5Qrcode('qrReader');
+        await html5QrCodeInstance.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => {
+            handleDecodedQrText(decodedText);
+          },
+          () => {}
+        );
+        statusEl.textContent = 'Arahkan kamera ke QR Code Label Titik (60×30 mm)';
+      } catch (err) {
+        statusEl.textContent = 'Gagal membuka kamera: ' + (err.message || err);
+      }
+    }
+
+    async function closeQrScannerModal() {
+      const modal = document.getElementById('qrScannerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (html5QrCodeInstance) {
+        try {
+          await html5QrCodeInstance.stop();
+          html5QrCodeInstance.clear();
+        } catch (e) {
+          console.warn(e);
+        }
+        html5QrCodeInstance = null;
+      }
+    }
+
+    async function handleDecodedQrText(decodedText) {
+      await closeQrScannerModal();
+      const errEl = document.getElementById('scanErrorMsg');
+      errEl.classList.add('hidden');
+
+      let scanType = '';
+      let kode = decodedText.trim();
+
+      try {
+        const url = new URL(decodedText);
+        scanType = url.searchParams.get('scan') || '';
+        kode = url.searchParams.get('kode') || kode;
+      } catch (e) {
+        // Jika isi QR berupa kode langsung (bukan URL)
+      }
+
+      if (scanType === 'aset') {
+        errEl.textContent = 'DITOLAK: Anda memindai QR Code Label Aset (70×45 mm). Menu Inspeksi HANYA menerima scan QR Label Titik (60×30 mm).';
+        errEl.classList.remove('hidden');
+        document.getElementById('inspectionFormWrapper').classList.add('hidden');
+        return;
+      }
+
+      const loc = state.locations.find((l) => l.kodeTitik === kode);
+      if (!loc) {
+        errEl.textContent = `DITOLAK: Kode QR "${kode}" tidak terdaftar sebagai Label Titik (60×30 mm).`;
+        errEl.classList.remove('hidden');
+        document.getElementById('inspectionFormWrapper').classList.add('hidden');
+        return;
+      }
+
+      const asset = state.assets.find((a) => Number(a.lokasiId) === Number(loc.id));
+      if (!asset) {
+        errEl.textContent = `Titik "${loc.kodeTitik}" ditemukan, namun belum ada aset yang terpasang di titik ini.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      openInspectionForm(asset, loc);
+    }
+
+    async function startPhotoCamera() {
+      stopPhotoCamera();
+      const video = document.getElementById('inspCameraVideo');
+      const preview = document.getElementById('inspPhotoPreview');
+      const btnCapture = document.getElementById('btnCapturePhoto');
+      const btnRetake = document.getElementById('btnRetakePhoto');
+      const msgEl = document.getElementById('inspMsg');
+
+      preview.classList.add('hidden');
+      btnRetake.classList.add('hidden');
+      document.getElementById('inspPhotoData').value = '';
+
+      try {
+        photoCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = photoCameraStream;
+        video.classList.remove('hidden');
+        btnCapture.classList.remove('hidden');
+        msgEl.textContent = '';
+      } catch (err) {
+        msgEl.textContent = 'Gagal mengakses kamera. Pastikan izin kamera diberikan pada browser.';
+        msgEl.className = 'text-sm font-semibold text-red-600';
+      }
+    }
+
+    function capturePhoto() {
+      const video = document.getElementById('inspCameraVideo');
+      const canvas = document.getElementById('inspCameraCanvas');
+      const preview = document.getElementById('inspPhotoPreview');
+      const btnCapture = document.getElementById('btnCapturePhoto');
+      const btnRetake = document.getElementById('btnRetakePhoto');
+
+      canvas.width = video.videoWidth || 640;
+      canvas.height = video.videoHeight || 480;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      document.getElementById('inspPhotoData').value = dataUrl;
+      preview.src = dataUrl;
+      preview.classList.remove('hidden');
+
+      stopPhotoCamera();
+      video.classList.add('hidden');
+      btnCapture.classList.add('hidden');
+      btnRetake.classList.remove('hidden');
+    }
+
+    function stopPhotoCamera() {
+      if (photoCameraStream) {
+        photoCameraStream.getTracks().forEach((t) => t.stop());
+        photoCameraStream = null;
+      }
     }
 
     function submitInspection() {
@@ -809,6 +988,14 @@
       const lokasiKode = document.getElementById('inspLokasiKode').value;
       const asset = state.assets.find((a) => Number(a.id) === assetId);
       const checklist = {};
+      const fotoUrl = document.getElementById('inspPhotoData').value;
+      const msgEl = document.getElementById('inspMsg');
+
+      if (!fotoUrl) {
+        msgEl.textContent = 'Foto kondisi wajib diambil langsung menggunakan kamera sebelum menyimpan!';
+        msgEl.className = 'text-sm font-semibold text-red-600';
+        return;
+      }
 
       if (kat === 'HIDRAN') {
         ['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik','box_pintu','box_fisik','hose_seal','hose_kopl','hose_slg','nozzle_kopl','nozzle_seal','nozzle_fisik','kebersihan']
@@ -821,9 +1008,8 @@
       const statusAkhir = Object.values(checklist).includes('NOK') ? 'Perlu Refill' : 'Siap Pakai';
       const inspektor = document.getElementById('inspName').value || 'Inspektor';
       const catatan = document.getElementById('inspNote').value || 'Inspeksi selesai.';
-      const msgEl = document.getElementById('inspMsg');
 
-      const sendToGas = async (fotoUrl) => {
+      const sendToGas = async () => {
         if (asset) asset.status = statusAkhir;
         state.inspections = state.inspections.filter((i) => !(Number(i.assetId) === assetId && Number(i.bulan) === 12 && Number(i.tahun) === 2026));
         state.inspections.push({
@@ -850,14 +1036,7 @@
         }
       };
 
-      const file = document.getElementById('inspPhoto').files?.[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => sendToGas(reader.result);
-        reader.readAsDataURL(file);
-      } else {
-        sendToGas('https://placehold.co/400x260/10b981/ffffff?text=Foto+' + (asset?.kodeAset || 'Inspeksi'));
-      }
+      sendToGas();
     }
 
     function renderAll() {
