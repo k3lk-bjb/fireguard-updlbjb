@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FireGuard UPDL Banjarbaru — Monitoring Proteksi Kebakaran</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      @page { size: A4 landscape; margin: 12mm; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans">
+  <div class="min-h-screen flex flex-col md:flex-row">
+    <!-- SIDEBAR -->
+    <aside class="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0 no-print">
+      <div class="p-5 border-b border-slate-800">
+        <h1 class="text-lg font-extrabold text-white tracking-tight">FireGuard</h1>
+        <p class="text-xs text-slate-400">UPDL Banjarbaru (GAS + GitHub)</p>
+      </div>
+      <nav class="p-3 space-y-1 flex-1" id="sidebarNav">
+        <button data-menu="dashboard" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium bg-red-600 text-white">Dashboard</button>
+        <button data-menu="aset" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Data Aset & QR</button>
+        <button data-menu="inspeksi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Inspeksi Terpadu</button>
+        <button data-menu="laporan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Laporan</button>
+        <button data-menu="pengaturan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800">Pengaturan API</button>
+      </nav>
+      <div class="p-4 border-t border-slate-800 text-xs">
+        <p class="text-slate-400">Status Koneksi:</p>
+        <p id="connStatus" class="font-semibold text-amber-400">Mode Demo (Belum terhubung GAS)</p>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-4 sm:p-6 max-w-7xl mx-auto w-full space-y-6">
+      <!-- 1. DASHBOARD -->
+      <section id="view-dashboard" class="view-section space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Dashboard Monitoring</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="kpiCards"></div>
+      </section>
+
+      <!-- 2. DATA ASET & QR -->
+      <section id="view-aset" class="view-section hidden space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Data Aset & Label QR</h2>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 border-b text-slate-600">
+              <tr>
+                <th class="p-3">Kode Aset</th>
+                <th class="p-3">Kategori</th>
+                <th class="p-3">Jenis / Spek</th>
+                <th class="p-3">Expired</th>
+                <th class="p-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="assetTableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border flex items-center gap-4">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=LOC-SRV-001" alt="QR Titik" class="w-24 h-24" />
+            <div class="text-xs space-y-1">
+              <p class="font-bold text-slate-900">Label Titik (60×30 mm)</p>
+              <p class="font-mono font-bold">LOC-SRV-001</p>
+              <p>Depan Ruang Server Lt. 2</p>
+              <p class="font-bold text-red-700">UPDL Banjarbaru</p>
+            </div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border flex items-center gap-4">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=APAR-SRV-001" alt="QR Unit" class="w-24 h-24" />
+            <div class="text-xs space-y-1">
+              <p class="font-bold text-slate-900">Label Tabung (70×45 mm)</p>
+              <p class="font-mono font-bold">APAR-SRV-001</p>
+              <p>CO2 / 5 kg</p>
+              <p class="font-bold text-red-700">UPDL Banjarbaru</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. INSPEKSI -->
+      <section id="view-inspeksi" class="view-section hidden space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Inspeksi Terpadu (QR Titik 60×30 mm)</h2>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Pilih Unit yang Diinspeksi</label>
+              <select id="inspAssetSelect" class="w-full p-2.5 border rounded-xl bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Inspektor</label>
+              <input id="inspName" value="Ahmad Fauzi" class="w-full p-2.5 border rounded-xl" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+            <select id="chkTekanan" class="p-2 border rounded-lg"><option value="OK">Tekanan: Baik</option><option value="NOK">Tekanan: Kurang/Lebih</option></select>
+            <select id="chkPin" class="p-2 border rounded-lg"><option value="OK">Pin: Baik</option><option value="NOK">Pin: Putus/Hilang</option></select>
+            <select id="chkSelang" class="p-2 border rounded-lg"><option value="OK">Selang: Baik</option><option value="NOK">Selang: Retak/Buntu</option></select>
+            <select id="chkHandle" class="p-2 border rounded-lg"><option value="OK">Handle: Baik</option><option value="NOK">Handle: Rusak</option></select>
+          </div>
+          <textarea id="inspNote" rows="2" placeholder="Catatan inspeksi..." class="w-full p-2.5 border rounded-xl text-sm"></textarea>
+          <button onclick="submitInspection()" class="px-5 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700">Simpan Inspeksi ke Spreadsheet</button>
+          <p id="inspMsg" class="text-sm font-semibold"></p>
+        </div>
+      </section>
+
+      <!-- 4. LAPORAN -->
+      <section id="view-laporan" class="view-section hidden space-y-4">
+        <div class="flex flex-wrap gap-2 items-center justify-between no-print">
+          <div class="flex flex-wrap gap-2 text-sm">
+            <select id="lapKategori" onchange="renderLaporan()" class="p-2 border rounded-lg bg-white">
+              <option value="APAR_APAB">APAR & APAB</option>
+              <option value="HIDRAN">HIDRAN</option>
+              <option value="SEMUA">Semua</option>
+            </select>
+            <select id="lapBulan" onchange="renderLaporan()" class="p-2 border rounded-lg bg-white">
+              <option value="12">Desember</option>
+              <option value="11">November</option>
+              <option value="1">Januari</option>
+            </select>
+            <select id="lapTahun" onchange="renderLaporan()" class="p-2 border rounded-lg bg-white">
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+          <button onclick="window.print()" class="px-4 py-2 bg-red-600 text-white font-bold rounded-lg">Cetak A4</button>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border shadow-sm overflow-x-auto">
+          <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3 mb-4">
+            <div class="font-black text-blue-900 text-lg">PLN</div>
+            <div class="text-center">
+              <h3 id="lapTitle" class="font-black text-lg uppercase">MONITORING KONDISI APAR</h3>
+              <p id="lapSubtitle" class="text-xs text-slate-600">UPDL Banjarbaru Periode Desember 2026</p>
+            </div>
+            <div class="font-black text-emerald-700 text-lg">HSSE</div>
+          </div>
+          <table class="w-full text-xs border-collapse border border-slate-800" id="lapTable"></table>
+          <p id="lapResume" class="mt-3 text-xs text-slate-800 border-t pt-2"></p>
+          <div class="mt-8 flex justify-end text-sm">
+            <div class="text-center w-56">
+              <p>Banjarbaru, 29/12/2026</p>
+              <p class="mt-1">Dibuat oleh,</p>
+              <p class="text-xs font-semibold text-slate-600">Team Leader K3L & Kam</p>
+              <div class="h-14"></div>
+              <p class="font-bold underline">Ahmad Fauzi</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PENGATURAN API -->
+      <section id="view-pengaturan" class="view-section hidden space-y-4">
+        <h2 class="text-xl font-bold text-slate-900">Pengaturan Koneksi Google Apps Script</h2>
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-sm">
+          <label class="block font-semibold text-slate-700">URL Web App Google Apps Script (berakhiran /exec)</label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/XXXX/exec" class="w-full p-2.5 border rounded-xl font-mono text-xs" />
+          <div class="flex gap-2">
+            <button onclick="saveGasUrl()" class="px-4 py-2 bg-slate-900 text-white font-semibold rounded-xl">Simpan & Muat Data</button>
+            <button onclick="resetDemo()" class="px-4 py-2 border rounded-xl font-semibold">Gunakan Data Demo</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Data Demo Fallback (otomatis dipakai jika URL Apps Script belum diisi)
+    const DEMO_ASSETS = [
+      { id: 1, kodeAset: 'APAR-SRV-001', kategori: 'APAR', subJenis: 'CO2', spesifikasi: '5 kg', expired: '2028-05-15', status: 'Siap Pakai' },
+      { id: 2, kodeAset: 'APAR-PNL-002', kategori: 'APAR', subJenis: 'Dry Chemical Powder', spesifikasi: '6 kg', expired: '2027-01-10', status: 'Perlu Perbaikan' },
+      { id: 3, kodeAset: 'APAB-GDA-001', kategori: 'APAB', subJenis: 'Powder Beroda', spesifikasi: '25 kg', expired: '2029-08-01', status: 'Siap Pakai' },
+      { id: 5, kodeAset: 'HYD-BOX-001', kategori: 'HIDRAN', subJenis: 'Outdoor Hydrant Pillar & Box', spesifikasi: 'Selang 30m', expired: '-', status: 'Siap Pakai' }
+    ];
+    const DEMO_INSPECTIONS = [
+      { assetId: 1, bulan: 12, tahun: 2026, inspektor: 'Ahmad Fauzi', statusAkhir: 'Siap Pakai', catatan: 'Semua komponen baik.', checklistJson: JSON.stringify({ tekanan: 'OK', pin: 'OK', selang: 'OK', handle: 'OK' }) },
+      { assetId: 5, bulan: 12, tahun: 2026, inspektor: 'Budi Santoso', statusAkhir: 'Siap Pakai', catatan: 'Lengkap & normal.', checklistJson: JSON.stringify({ pillar_seal: 'OK', pillar_valve: 'OK', pillar_kopl: 'OK', pillar_fisik: 'OK', box_pintu: 'OK', box_fisik: 'OK', hose_seal: 'OK', hose_kopl: 'OK', hose_slg: 'OK', nozzle_kopl: 'OK', nozzle_seal: 'OK', nozzle_fisik: 'OK' }) }
+    ];
+
+    let state = {
+      gasUrl: localStorage.getItem('gas_api_url') || '',
+      assets: [...DEMO_ASSETS],
+      inspections: [...DEMO_INSPECTIONS]
+    };
+
+    const BULAN_MAP = { 1: 'Januari', 11: 'November', 12: 'Desember' };
+
+    // Navigasi Sidebar
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('bg-red-600', 'text-white'));
+        btn.classList.add('bg-red-600', 'text-white');
+        document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+        document.getElementById('view-' + btn.dataset.menu).classList.remove('hidden');
+      });
+    });
+
+    async function loadData() {
+      if (!state.gasUrl) {
+        document.getElementById('connStatus').textContent = 'Mode Demo (Belum terhubung GAS)';
+        renderAll();
+        return;
+      }
+      try {
+        const res = await fetch(`${state.gasUrl}?action=all`);
+        const json = await res.json();
+        if (json.status === 'ok') {
+          state.assets = json.assets;
+          state.inspections = json.inspections;
+          document.getElementById('connStatus').textContent = 'Terhubung ke Google Sheets';
+          document.getElementById('connStatus').className = 'font-semibold text-emerald-400';
+        }
+      } catch (e) {
+        document.getElementById('connStatus').textContent = 'Gagal konek GAS (Pakai Demo)';
+      }
+      renderAll();
+    }
+
+    function saveGasUrl() {
+      const url = document.getElementById('gasUrlInput').value.trim();
+      localStorage.setItem('gas_api_url', url);
+      state.gasUrl = url;
+      loadData();
+    }
+
+    function resetDemo() {
+      localStorage.removeItem('gas_api_url');
+      state.gasUrl = '';
+      state.assets = [...DEMO_ASSETS];
+      state.inspections = [...DEMO_INSPECTIONS];
+      document.getElementById('gasUrlInput').value = '';
+      renderAll();
+    }
+
+    async function submitInspection() {
+      const assetId = Number(document.getElementById('inspAssetSelect').value);
+      const asset = state.assets.find(a => Number(a.id) === assetId);
+      const checklist = {
+        tekanan: document.getElementById('chkTekanan').value,
+        pin: document.getElementById('chkPin').value,
+        selang: document.getElementById('chkSelang').value,
+        handle: document.getElementById('chkHandle').value,
+      };
+      const statusAkhir = Object.values(checklist).includes('NOK') ? 'Perlu Perbaikan' : 'Siap Pakai';
+      const payload = {
+        action: 'saveInspection',
+        qrType: '60x30',
+        assetId,
+        kodeAset: asset?.kodeAset || '',
+        lokasiKode: 'LOC-DEMO-001',
+        inspektor: document.getElementById('inspName').value || 'Inspektor',
+        checklist,
+        statusAkhir,
+        catatan: document.getElementById('inspNote').value || 'Inspeksi rutin selesai.'
+      };
+
+      const msgEl = document.getElementById('inspMsg');
+      if (state.gasUrl) {
+        const res = await fetch(state.gasUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        msgEl.textContent = json.message || 'Tersimpan!';
+        msgEl.className = 'text-sm font-semibold text-emerald-600';
+        loadData();
+      } else {
+        state.inspections.push({ ...payload, bulan: 12, tahun: 2026, checklistJson: JSON.stringify(checklist) });
+        if (asset) asset.status = statusAkhir;
+        msgEl.textContent = 'Tersimpan di Mode Demo!';
+        msgEl.className = 'text-sm font-semibold text-emerald-600';
+        renderAll();
+      }
+    }
+
+    function renderAll() {
+      // KPI
+      const total = state.assets.length;
+      const siap = state.assets.filter(a => a.status === 'Siap Pakai').length;
+      const perbaikan = state.assets.filter(a => a.status === 'Perlu Perbaikan').length;
+      document.getElementById('kpiCards').innerHTML = `
+        <div class="bg-white p-4 rounded-2xl border"><p class="text-xs text-slate-500">Total Unit</p><p class="text-2xl font-bold">${total}</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-emerald-200"><p class="text-xs text-emerald-600">Siap Pakai</p><p class="text-2xl font-bold text-emerald-700">${siap}</p></div>
+        <div class="bg-white p-4 rounded-2xl border border-amber-200"><p class="text-xs text-amber-600">Perlu Perbaikan</p><p class="text-2xl font-bold text-amber-700">${perbaikan}</p></div>
+        <div class="bg-white p-4 rounded-2xl border"><p class="text-xs text-slate-500">Data Inspeksi</p><p class="text-2xl font-bold">${state.inspections.length}</p></div>
+      `;
+
+      // Tabel Aset & Select Inspeksi
+      document.getElementById('assetTableBody').innerHTML = state.assets.map(a => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-bold">${a.kodeAset}</td>
+          <td class="p-3">${a.kategori}</td>
+          <td class="p-3">${a.subJenis} / ${a.spesifikasi}</td>
+          <td class="p-3">${a.expired}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold ${a.status === 'Siap Pakai' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${a.status}</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('inspAssetSelect').innerHTML = state.assets.map(a =>
+        `<option value="${a.id}">${a.kodeAset} — ${a.subJenis}</option>`
+      ).join('');
+
+      renderLaporan();
+    }
+
+    function sym(val) {
+      if (val === 'OK') return '<span class="font-bold text-emerald-600">✓</span>';
+      if (val === 'NOK') return '<span class="font-bold text-red-600">✕</span>';
+      return '<span class="text-slate-400">-</span>';
+    }
+
+    function renderLaporan() {
+      const kat = document.getElementById('lapKategori').value;
+      const bln = Number(document.getElementById('lapBulan').value);
+      const thn = Number(document.getElementById('lapTahun').value);
+
+      document.getElementById('lapTitle').textContent = kat === 'HIDRAN' ? 'MONITORING KONDISI HIDRAN' : 'MONITORING KONDISI APAR';
+      document.getElementById('lapSubtitle').textContent = `UPDL Banjarbaru Periode ${BULAN_MAP[bln] || bln} ${thn}`;
+
+      const rows = state.assets.filter(a => {
+        if (kat === 'APAR_APAB') return ['APAR', 'APAB'].includes(a.kategori);
+        if (kat === 'SEMUA') return true;
+        return a.kategori === kat;
+      });
+
+      let ok = 0, belum = 0;
+      const tbody = rows.map((a, idx) => {
+        const ins = state.inspections.find(i => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+        if (ins) { if (a.status === 'Siap Pakai') ok++; } else { belum++; }
+        const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
+        return `
+          <tr>
+            <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
+            <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
+            <td class="border border-slate-800 p-2">${a.subJenis} / ${a.spesifikasi}</td>
+            <td class="border border-slate-800 p-2 text-center">${a.expired}</td>
+            <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.tekanan || 'OK') : '-'}</td>
+            <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.pin || 'OK') : '-'}</td>
+            <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.selang || 'OK') : '-'}</td>
+            <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.handle || 'OK') : '-'}</td>
+            <td class="border border-slate-800 p-2">${ins ? ins.catatan : 'Belum diperiksa'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('lapTable').innerHTML = `
+        <thead class="bg-slate-100">
+          <tr>
+            <th class="border border-slate-800 p-2">No</th>
+            <th class="border border-slate-800 p-2">Kode Aset</th>
+            <th class="border border-slate-800 p-2">Jenis / Ukuran</th>
+            <th class="border border-slate-800 p-2">Expired</th>
+            <th class="border border-slate-800 p-2">Tekanan</th>
+            <th class="border border-slate-800 p-2">Pin</th>
+            <th class="border border-slate-800 p-2">Selang</th>
+            <th class="border border-slate-800 p-2">Handle</th>
+            <th class="border border-slate-800 p-2">Keterangan</th>
+          </tr>
+        </thead>
+        <tbody>${tbody}</tbody>
+      `;
+
+      document.getElementById('lapResume').innerHTML =
+        `<strong>Resume:</strong> Total: <strong>${rows.length}</strong> | Jumlah OK: <strong class="text-emerald-700">${ok}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
+    }
+
+    document.getElementById('gasUrlInput').value = state.gasUrl;
+    loadData();
+  </script>
+</body>
+</html>
