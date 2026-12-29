@@ -273,6 +273,7 @@
                 <th class="p-3">Jabatan</th>
                 <th class="p-3">Skema Sertifikasi</th>
                 <th class="p-3">Masa Berlaku</th>
+                <th class="p-3">Dokumen</th>
                 <th class="p-3">Status</th>
                 <th class="p-3 text-right no-print">Aksi</th>
               </tr>
@@ -494,6 +495,42 @@
             <option value="SARANA PENYELAMATAN JIWA">SARANA PENYELAMATAN JIWA</option>
           </select>
         </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Kode Titik (Auto-Generate)</label>
+          <input id="newLocKode" placeholder="Otomatis..." class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-mono font-bold" readonly required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Gedung</label>
+          <input id="newLocGedung" oninput="updateAutoLocCode()" placeholder="Gedung Utama" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Lantai</label>
+          <input id="newLocLantai" placeholder="Lt. 1" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div class="col-span-2">
+          <label class="font-semibold text-slate-600 block mb-1">Detail Lokasi</label>
+          <input id="newLocDetail" placeholder="Depan Ruang Server" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Latitude</label>
+          <input id="newLocLat" type="number" step="any" value="-3.4422" class="w-full p-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Longitude</label>
+          <input id="newLocLng" type="number" step="any" value="114.8315" class="w-full p-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="col-span-2">
+          <label class="font-semibold text-slate-600 block mb-1">Keterangan</label>
+          <input id="newLocKet" placeholder="Gantung Dinding / Box Kaca" class="w-full p-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddLocationModal()" class="px-4 py-2 rounded-lg border border-slate-300">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold">Simpan Titik</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL TAMBAH LISENSI -->
   <div id="addLisensiModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
@@ -521,6 +558,10 @@
         <div class="col-span-2">
           <label class="font-semibold text-slate-600 block mb-1">Skema Sertifikasi</label>
           <input id="newLisSkema" placeholder="Ahli K3 Kebakaran Kelas A / Petugas Peran Kebakaran" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div class="col-span-2">
+          <label class="font-semibold text-slate-600 block mb-1">Unggah Dokumen Lisensi (PDF / JPG / PNG → Google Drive)</label>
+          <input id="newLisFile" type="file" accept=".pdf,image/*" class="w-full p-1.5 border border-slate-300 rounded-lg bg-slate-50 text-xs" />
         </div>
         <div class="col-span-2 flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeAddLisensiModal()" class="px-4 py-2 rounded-lg border border-slate-300">Batal</button>
@@ -1344,8 +1385,107 @@
       document.getElementById('newLisJabatan').value = '';
       document.getElementById('newLisSkema').value = '';
       document.getElementById('newLisExpired').value = '';
+      document.getElementById('newLisFile').value = '';
       document.getElementById('addLisensiModal').classList.remove('hidden');
       document.getElementById('addLisensiModal').classList.add('flex');
+    }
+
+    function closeAddLisensiModal() {
+      document.getElementById('addLisensiModal').classList.add('hidden');
+      document.getElementById('addLisensiModal').classList.remove('flex');
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function saveNewLisensi(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('newLisFile');
+      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+      let fileData = '';
+      let fileName = '';
+      if (file) {
+        try {
+          fileData = await readFileAsDataUrl(file);
+          fileName = file.name;
+        } catch (err) {
+          console.warn('Gagal membaca file lisensi:', err);
+        }
+      }
+
+      const payload = {
+        action: 'addLicense',
+        id: Date.now(),
+        nip: document.getElementById('newLisNip').value.trim(),
+        nama: document.getElementById('newLisNama').value.trim(),
+        jabatan: document.getElementById('newLisJabatan').value.trim(),
+        skema: document.getElementById('newLisSkema').value.trim(),
+        masaBerlaku: document.getElementById('newLisExpired').value,
+        fileUrl: fileData || '',
+        fileData,
+        fileName
+      };
+
+      state.licenses.push(payload);
+      closeAddLisensiModal();
+      renderLisensi();
+
+      try {
+        const res = await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+        const result = await res.json();
+        if (result && result.fileUrl) {
+          state.licenses = state.licenses.map((l) => Number(l.id) === Number(payload.id) ? { ...l, fileUrl: result.fileUrl } : l);
+          renderLisensi();
+        }
+      } catch (err) {
+        console.warn('Offline/CORS saat addLicense:', err);
+      }
+    }
+
+    async function deleteLisensi(id) {
+      state.licenses = state.licenses.filter((l) => Number(l.id) !== Number(id));
+      renderLisensi();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteLicense', id }) });
+      } catch (err) {
+        console.warn('Offline/CORS saat deleteLicense:', err);
+      }
+    }
+
+    function renderLisensi() {
+      const tbody = document.getElementById('lisensiTableBody');
+      if (!tbody) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      tbody.innerHTML = state.licenses.map((l) => {
+        const expDate = new Date(l.masaBerlaku);
+        const isExpired = !isNaN(expDate.getTime()) && expDate < today;
+        const badgeClass = isExpired
+          ? 'bg-red-50 text-red-700 border border-red-200'
+          : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        const statusText = isExpired ? 'Expired' : 'Aktif';
+        const docCell = l.fileUrl
+          ? `<a href="${l.fileUrl}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat File</a>`
+          : '<span class="text-slate-400">-</span>';
+
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-semibold">${l.nip}</td>
+          <td class="p-3 font-semibold text-slate-900">${l.nama}</td>
+          <td class="p-3">${l.jabatan}</td>
+          <td class="p-3">${l.skema}</td>
+          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(l.masaBerlaku)}</td>
+          <td class="p-3">${docCell}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${statusText}</span></td>
+          <td class="p-3 text-right no-print"><button onclick="deleteLisensi(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data lisensi.</td></tr>';
     }
 
     function closeAddLisensiModal() {
@@ -1614,6 +1754,7 @@
           state.assets = data.assets || [];
           state.users = data.users || [];
           state.inspections = data.inspections || [];
+          state.licenses = data.licenses || [...FALLBACK_LICENSES];
           statusEl.textContent = 'Terhubung ke GAS (Live)';
           statusEl.className = 'mt-2 font-semibold text-emerald-400';
         } else {
