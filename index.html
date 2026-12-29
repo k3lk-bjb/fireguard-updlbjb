@@ -694,6 +694,31 @@
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Nama</label>
           <input id="newLisNama" placeholder="Nama Lengkap" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Jabatan</label>
+          <input id="newLisJabatan" placeholder="Team Leader K3L" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Skema Sertifikasi</label>
+          <input id="newLisSkema" placeholder="Ahli K3 Kebakaran" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Masa Berlaku</label>
+          <input id="newLisExpired" type="date" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Dokumen Lisensi (Opsional)</label>
+          <input id="newLisFile" type="file" accept=".pdf,image/*" class="w-full p-1.5 border border-slate-300 rounded-lg bg-white" />
+        </div>
+        <div class="col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddLisensiModal()" class="px-4 py-2 rounded-lg border border-slate-300">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold">Simpan Lisensi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL TUKAR / PASANG UNIT CADANGAN -->
   <div id="swapAssetModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
@@ -774,9 +799,9 @@
     ];
 
     const FALLBACK_USERS = [
-      { id: 1, nama: 'Ahmad Fauzi', email: 'ahmad.fauzi@pln.co.id', role: 'Admin / HSE', status: 'Aktif' },
-      { id: 2, nama: 'Budi Santoso', email: 'budi.santoso@pln.co.id', role: 'Inspektor', status: 'Aktif' },
-      { id: 3, nama: 'Siti Aminah', email: 'siti.aminah@pln.co.id', role: 'Viewer', status: 'Aktif' }
+      { id: 1, nama: 'Ahmad Fauzi', email: 'ahmad.fauzi@pln.co.id', role: 'Admin / HSE', status: 'Aktif', password: '123456' },
+      { id: 2, nama: 'Budi Santoso', email: 'budi.santoso@pln.co.id', role: 'Inspektor', status: 'Aktif', password: '123456' },
+      { id: 3, nama: 'Siti Aminah', email: 'siti.aminah@pln.co.id', role: 'Viewer', status: 'Aktif', password: '123456' }
     ];
 
     const FALLBACK_INSPECTIONS = [
@@ -849,8 +874,20 @@
 
       const userList = state.users.length ? state.users : FALLBACK_USERS;
       const matched = userList.find((u) => String(u.email || '').toLowerCase() === email);
-      if (!matched || !password) {
-        errEl.textContent = 'Email tidak terdaftar atau kata sandi kosong.';
+      if (!matched) {
+        errEl.textContent = 'Email tidak terdaftar.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const expectedPassword = matched.password !== undefined && matched.password !== '' ? String(matched.password) : '';
+      if (expectedPassword && String(password) !== expectedPassword) {
+        errEl.textContent = 'Kata sandi salah. Silakan periksa kembali.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!password) {
+        errEl.textContent = 'Kata sandi tidak boleh kosong.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -2132,6 +2169,7 @@
     async function saveUserChanges(e) {
       e.preventDefault();
       const id = Number(document.getElementById('editUserId').value);
+      const newPass = document.getElementById('editUserPass').value.trim();
       const payload = {
         action: 'updateUser',
         id,
@@ -2139,6 +2177,9 @@
         email: document.getElementById('editUserEmail').value.trim(),
         role: document.getElementById('editUserRole').value
       };
+      if (newPass) {
+        payload.password = newPass;
+      }
       state.users = state.users.map((u) => Number(u.id) === id ? { ...u, ...payload } : u);
       closeEditUser();
       renderPengaturan();
