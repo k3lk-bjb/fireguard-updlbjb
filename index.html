@@ -159,7 +159,19 @@
               <button onclick="switchQrSubTab('titik')" id="qrTabBtn-titik" class="px-4 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white">Label Titik (60×30 mm)</button>
               <button onclick="switchQrSubTab('aset')" id="qrTabBtn-aset" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">Label Aset (70×45 mm)</button>
             </div>
-            <button onclick="window.print()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">Cetak Semua (Bulk Print)</button>
+            <button onclick="printSelectedQrBulk()" class="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800">Cetak Terpilih (A4 Portrait)</button>
+          </div>
+          <!-- Panel Pilih Item yang Akan Dicetak -->
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-2 no-print">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+              <span class="font-bold text-slate-700" id="qrSelectTitle">Pilih Titik yang Akan Dicetak:</span>
+              <div class="flex gap-3">
+                <button type="button" onclick="toggleAllQrSelection(true)" class="text-blue-600 font-semibold hover:underline">Pilih Semua</button>
+                <button type="button" onclick="toggleAllQrSelection(false)" class="text-slate-500 font-semibold hover:underline">Hapus Pilihan</button>
+              </div>
+            </div>
+            <div id="qrSelectList-titik" class="flex flex-wrap gap-2"></div>
+            <div id="qrSelectList-aset" class="hidden flex flex-wrap gap-2"></div>
           </div>
           <div id="qrBulk-titik" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           <div id="qrBulk-aset" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
@@ -537,7 +549,10 @@
       locations: [],
       assets: [],
       users: [],
-      inspections: []
+      inspections: [],
+      selectedQrTitikIds: new Set(),
+      selectedQrAssetIds: new Set(),
+      activeQrSubTab: 'titik'
     };
 
     let html5QrCodeInstance = null;
@@ -644,10 +659,102 @@
 
     function switchQrSubTab(sub) {
       const isTitik = sub === 'titik';
+      state.activeQrSubTab = sub;
       document.getElementById('qrBulk-titik').classList.toggle('hidden', !isTitik);
       document.getElementById('qrBulk-aset').classList.toggle('hidden', isTitik);
+      document.getElementById('qrSelectList-titik').classList.toggle('hidden', !isTitik);
+      document.getElementById('qrSelectList-aset').classList.toggle('hidden', isTitik);
+      document.getElementById('qrSelectTitle').textContent = isTitik ? 'Pilih Titik yang Akan Dicetak:' : 'Pilih Aset yang Akan Dicetak:';
       document.getElementById('qrTabBtn-titik').className = isTitik ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white' : 'px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
       document.getElementById('qrTabBtn-aset').className = !isTitik ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-red-600 text-white' : 'px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
+    }
+
+    function toggleQrItem(type, id) {
+      const setObj = type === 'titik' ? state.selectedQrTitikIds : state.selectedQrAssetIds;
+      const numId = Number(id);
+      if (setObj.has(numId)) setObj.delete(numId);
+      else setObj.add(numId);
+      renderQrSection();
+    }
+
+    function toggleAllQrSelection(selectAll) {
+      if (state.activeQrSubTab === 'titik') {
+        state.selectedQrTitikIds = selectAll ? new Set(state.locations.map((l) => Number(l.id))) : new Set();
+      } else {
+        state.selectedQrAssetIds = selectAll ? new Set(state.assets.map((a) => Number(a.id))) : new Set();
+      }
+      renderQrSection();
+    }
+
+    function printSelectedQrBulk() {
+      const styleId = 'dynamicPrintPageStyle';
+      let styleEl = document.getElementById(styleId);
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = '@media print { @page { size: A4 portrait; margin: 10mm; } }';
+      window.print();
+      setTimeout(() => {
+        styleEl.textContent = '';
+      }, 1000);
+    }
+
+    function renderQrSection() {
+      const baseUrl = getBaseUrl();
+
+      // Daftar Checkbox Titik
+      document.getElementById('qrSelectList-titik').innerHTML = state.locations.map((l) => {
+        const checked = state.selectedQrTitikIds.has(Number(l.id)) ? 'checked' : '';
+        return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
+          <input type="checkbox" ${checked} onchange="toggleQrItem('titik', ${l.id})" class="accent-red-600" />
+          <span class="font-mono font-semibold">${l.kodeTitik}</span>
+        </label>`;
+      }).join('');
+
+      // Daftar Checkbox Aset
+      document.getElementById('qrSelectList-aset').innerHTML = state.assets.map((a) => {
+        const checked = state.selectedQrAssetIds.has(Number(a.id)) ? 'checked' : '';
+        return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100">
+          <input type="checkbox" ${checked} onchange="toggleQrItem('aset', ${a.id})" class="accent-red-600" />
+          <span class="font-mono font-semibold">${a.kodeAset}</span>
+        </label>`;
+      }).join('');
+
+      // Render Preview Label Titik yang Dipilih
+      const selLocs = state.locations.filter((l) => state.selectedQrTitikIds.has(Number(l.id)));
+      document.getElementById('qrBulk-titik').innerHTML = selLocs.length
+        ? selLocs.map((l) => {
+            const qrData = encodeURIComponent(`${baseUrl}?scan=titik&kode=${l.kodeTitik}`);
+            return `<div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2 flex items-center gap-3 mx-auto" style="width: 60mm; height: 30mm;">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${qrData}" alt="QR" class="w-20 h-20 shrink-0" />
+              <div class="min-w-0 leading-tight space-y-0.5">
+                <p class="font-mono font-black text-[13px] whitespace-nowrap">${l.kodeTitik}</p>
+                <p class="text-[9px] text-slate-700 leading-snug">${l.detail}</p>
+                <p class="text-[9px] font-bold text-red-700 pt-0.5 border-t border-slate-200">UPDL Banjarbaru</p>
+              </div>
+            </div>`;
+          }).join('')
+        : '<p class="col-span-full text-xs text-slate-500 text-center py-6">Belum ada titik yang dipilih untuk dicetak.</p>';
+
+      // Render Preview Label Aset yang Dipilih
+      const selAssets = state.assets.filter((a) => state.selectedQrAssetIds.has(Number(a.id)));
+      document.getElementById('qrBulk-aset').innerHTML = selAssets.length
+        ? selAssets.map((a) => {
+            const qrData = encodeURIComponent(`${baseUrl}?scan=aset&kode=${a.kodeAset}`);
+            return `<div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2.5 flex items-center gap-3 mx-auto" style="width: 70mm; height: 45mm;">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}" alt="QR" class="w-28 h-28 shrink-0" />
+              <div class="text-left leading-snug space-y-0.5">
+                <p class="font-mono font-black text-xs text-slate-900">${a.kodeAset}</p>
+                <p class="text-[10px]"><strong>Jenis:</strong> ${a.subJenis}</p>
+                <p class="text-[10px]"><strong>Kapasitas:</strong> ${a.spesifikasi}</p>
+                <p class="text-[8px] italic text-slate-500">Scan untuk lihat data aset</p>
+                <p class="text-[10px] font-bold text-red-700 pt-1 border-t border-slate-200">UPDL Banjarbaru</p>
+              </div>
+            </div>`;
+          }).join('')
+        : '<p class="col-span-full text-xs text-slate-500 text-center py-6">Belum ada aset yang dipilih untuk dicetak.</p>';
     }
 
     function cleanAlpha(str, len) {
@@ -1141,32 +1248,7 @@
       ).join('');
 
       // Bulk Label QR (Berisi URL lengkap untuk scan kamera HP biasa)
-      const baseUrl = getBaseUrl();
-      document.getElementById('qrBulk-titik').innerHTML = state.locations.map((l) => {
-        const qrData = encodeURIComponent(`${baseUrl}?scan=titik&kode=${l.kodeTitik}`);
-        return `<div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2 flex items-center gap-3 mx-auto" style="width: 60mm; height: 30mm;">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${qrData}" alt="QR" class="w-20 h-20 shrink-0" />
-          <div class="min-w-0 leading-tight space-y-0.5">
-            <p class="font-mono font-black text-[13px] whitespace-nowrap">${l.kodeTitik}</p>
-            <p class="text-[9px] text-slate-700 leading-snug">${l.detail}</p>
-            <p class="text-[9px] font-bold text-red-700 pt-0.5 border-t border-slate-200">UPDL Banjarbaru</p>
-          </div>
-        </div>`;
-      }).join('');
-
-      document.getElementById('qrBulk-aset').innerHTML = state.assets.map((a) => {
-        const qrData = encodeURIComponent(`${baseUrl}?scan=aset&kode=${a.kodeAset}`);
-        return `<div class="print-break-inside border-2 border-slate-900 bg-white rounded-md p-2.5 flex items-center gap-3 mx-auto" style="width: 70mm; height: 45mm;">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${qrData}" alt="QR" class="w-28 h-28 shrink-0" />
-          <div class="text-left leading-snug space-y-0.5">
-            <p class="font-mono font-black text-xs text-slate-900">${a.kodeAset}</p>
-            <p class="text-[10px]"><strong>Jenis:</strong> ${a.subJenis}</p>
-            <p class="text-[10px]"><strong>Kapasitas:</strong> ${a.spesifikasi}</p>
-            <p class="text-[8px] italic text-slate-500">Scan untuk lihat data aset</p>
-            <p class="text-[10px] font-bold text-red-700 pt-1 border-t border-slate-200">UPDL Banjarbaru</p>
-          </div>
-        </div>`;
-      }).join('');
+      renderQrSection();
 
       // Daftar Inspeksi: Belum vs Sudah Diperiksa
       const belumList = state.assets.filter((a) => !inspectedIds.has(Number(a.id)));
@@ -1231,6 +1313,47 @@
             <th class="border border-slate-800 p-2">Keterangan</th>
           </tr></thead><tbody>${tbody}</tbody>`;
         document.getElementById('lapResume').innerHTML = `<strong>Resume HIDRAN:</strong> Total: <strong>${rows.length}</strong>`;
+        return;
+      }
+
+      if (kat === 'APAT') {
+        let ok = 0, notOk = 0, belum = 0;
+        const tbody = rows.map((a, idx) => {
+          const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+          const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+          const isOk = ins && ins.statusAkhir === 'Siap Pakai';
+          const isNotOk = ins && ins.statusAkhir !== 'Siap Pakai';
+          if (isOk) ok++;
+          else if (isNotOk) notOk++;
+          else belum++;
+
+          return `<tr>
+            <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
+            <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
+            <td class="border border-slate-800 p-2">${loc ? loc.detail : '-'}</td>
+            <td class="border border-slate-800 p-2">${a.subJenis} / ${a.spesifikasi}</td>
+            <td class="border border-slate-800 p-2 text-center">${isOk ? sym('OK') : ''}</td>
+            <td class="border border-slate-800 p-2 text-center">${isNotOk ? sym('NOK') : ''}</td>
+            <td class="border border-slate-800 p-2">${ins ? ins.catatan : 'Belum diperiksa'}</td>
+          </tr>`;
+        }).join('');
+        document.getElementById('lapTable').innerHTML = `
+          <thead class="bg-slate-100">
+            <tr>
+              <th rowspan="2" class="border border-slate-800 p-2">No</th>
+              <th rowspan="2" class="border border-slate-800 p-2">Kode Aset</th>
+              <th rowspan="2" class="border border-slate-800 p-2">Lokasi</th>
+              <th rowspan="2" class="border border-slate-800 p-2">Jenis / Ukuran</th>
+              <th colspan="2" class="border border-slate-800 p-1.5 text-center">Status Kondisi</th>
+              <th rowspan="2" class="border border-slate-800 p-2">Keterangan</th>
+            </tr>
+            <tr>
+              <th class="border border-slate-800 p-1.5 w-16 text-center">OK</th>
+              <th class="border border-slate-800 p-1.5 w-16 text-center">Not OK</th>
+            </tr>
+          </thead>
+          <tbody>${tbody}</tbody>`;
+        document.getElementById('lapResume').innerHTML = `<strong>Resume APAT:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
         return;
       }
 
@@ -1367,6 +1490,8 @@
         statusEl.textContent = 'Mode Offline / Fallback';
         statusEl.className = 'mt-2 font-semibold text-amber-400';
       }
+      state.selectedQrTitikIds = new Set(state.locations.map((l) => Number(l.id)));
+      state.selectedQrAssetIds = new Set(state.assets.map((a) => Number(a.id)));
       renderAll();
       checkUrlScanParams();
     }
