@@ -377,6 +377,7 @@
             <label class="block font-semibold text-slate-500 mb-1">Kategori</label>
             <select id="lapKategori" onchange="renderLaporan()" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
               <option value="APAR_APAB">APAR &amp; APAB</option>
+              <option value="REKAP_PENGGUNAAN_APAR">Rekap Penggunaan APAR / APAB</option>
               <option value="HIDRAN">HIDRAN</option>
               <option value="APAT">APAT</option>
               <option value="AUTOMATION PROTECTION">AUTOMATION PROTECTION</option>
@@ -425,8 +426,9 @@
             <input id="lapTtdNama" oninput="renderLaporan()" value="Fulan" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
             <input id="lapTtdJabatan" oninput="renderLaporan()" value="Team Leader K3L &amp; Kam" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
           </div>
-          <div class="flex items-end">
-            <button onclick="window.print()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Cetak A4</button>
+          <div class="flex flex-col gap-1.5 justify-end">
+            <button type="button" onclick="openAddUsageModal()" class="w-full py-1.5 bg-amber-600 text-white font-semibold rounded-xl hover:bg-amber-700 text-[11px]">+ Catat Penggunaan APAR</button>
+            <button onclick="window.print()" class="w-full py-2 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Cetak A4</button>
           </div>
         </div>
 
@@ -441,13 +443,28 @@
           </div>
           <table id="lapTable" class="w-full text-xs border-collapse border border-slate-800"></table>
           <p id="lapResume" class="mt-3 text-xs text-slate-800"></p>
-          <div class="mt-8 flex justify-end text-xs text-slate-900">
+          <div id="lapSignBlock" class="mt-8 flex justify-end text-xs text-slate-900">
             <div class="text-center w-64">
               <p id="ttdLokasiTgl">Banjarbaru, -</p>
               <p class="mt-1">Dibuat oleh,</p>
               <p id="ttdJabatan" class="font-semibold text-slate-700">Team Leader K3L &amp; Kam</p>
               <div class="h-14"></div>
               <p id="ttdNama" class="font-bold underline">Fulan</p>
+            </div>
+          </div>
+          <div id="lapSignBlockDual" class="hidden mt-8 flex justify-between items-start text-xs text-slate-900 px-4">
+            <div class="text-center w-64">
+              <p>Diketahui,</p>
+              <p class="font-bold mt-0.5">MANAGER</p>
+              <div class="h-14"></div>
+              <p class="font-bold underline">SATRIA INDRAPRASTA</p>
+            </div>
+            <div class="text-center w-64">
+              <p id="ttdDualLokasiTgl">Banjarbaru, -</p>
+              <p class="mt-0.5">Dibuat Oleh,</p>
+              <p id="ttdDualJabatan" class="font-semibold text-slate-700">TL K3L dan Keamanan</p>
+              <div class="h-14"></div>
+              <p id="ttdDualNama" class="font-bold underline">ALIF IQBAL ROSYIDI</p>
             </div>
           </div>
         </div>
@@ -815,58 +832,58 @@
         <button type="button" onclick="closeAddLisensiModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
       </div>
       <form onsubmit="saveNewLisensi(event)" class="p-6 space-y-3 text-xs">
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">NIP</label>
-          <input id="newLisNip" type="text" placeholder="198805122012011001" class="w-full p-2 border border-slate-300 rounded-lg" required />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Nama Lengkap</label>
-          <input id="newLisNama" type="text" placeholder="Nama pegawai" class="w-full p-2 border border-slate-300 rounded-lg" required />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Jabatan</label>
-          <input id="newLisJabatan" type="text" placeholder="Team Leader K3L & Kam" class="w-full p-2 border border-slate-300 rounded-lg" required />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Skema Sertifikasi</label>
-          <input id="newLisSkema" type="text" placeholder="Ahli K3 Kebakaran Kelas A" class="w-full p-2 border border-slate-300 rounded-lg" required />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Masa Berlaku</label>
-          <input id="newLisExpired" type="date" class="w-full p-2 border border-slate-300 rounded-lg" required />
-        </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Upload Dokumen Lisensi (PDF / Gambar)</label>
-          <input id="newLisFile" type="file" accept=".pdf,image/*" class="w-full p-1.5 border border-slate-300 rounded-lg bg-slate-50" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeAddLisensiModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700">Simpan Lisensi</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL TUKAR / PASANG UNIT CADANGAN -->
-  <div id="swapAssetModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
+  <!-- MODAL CATAT PENGGUNAAN APAR / APAB -->
+  <div id="addUsageModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
-        <h3 class="font-bold">Pasangkan Unit Cadangan</h3>
-        <button onclick="closeSwapAssetModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      <div class="px-6 py-4 bg-amber-600 text-white flex justify-between items-center">
+        <h3 class="font-bold">Catat Penggunaan APAR / APAB</h3>
+        <button type="button" onclick="closeAddUsageModal()" class="text-amber-100 hover:text-white font-bold">✕</button>
       </div>
-      <form onsubmit="confirmSwapAsset(event)" class="p-6 space-y-4 text-xs">
-        <input type="hidden" id="swapBackupId" />
-        <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
-          <p class="text-slate-500">Unit Cadangan yang Akan Dipasang:</p>
-          <p id="swapBackupLabel" class="font-mono font-bold text-sm text-blue-900 mt-0.5"></p>
+      <form onsubmit="saveAparUsage(event)" class="p-6 space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Pilih Unit APAR / APAB</label>
+          <select id="usageAssetSelect" class="w-full p-2 border border-slate-300 rounded-lg bg-white" required></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Bulan</label>
+            <select id="usageBulan" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+              <option value="1">JAN</option><option value="2">FEB</option><option value="3">MAR</option>
+              <option value="4">APR</option><option value="5">MAY</option><option value="6">JUN</option>
+              <option value="7">JUL</option><option value="8">AUG</option><option value="9">SEP</option>
+              <option value="10">OCT</option><option value="11">NOV</option><option value="12">DEC</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Tahun</label>
+            <input id="usageTahun" type="number" value="2026" class="w-full p-2 border border-slate-300 rounded-lg" required />
+          </div>
         </div>
         <div>
-          <label class="font-semibold text-slate-700 block mb-1">Pilih Unit Terpasang yang Diganti (Gangguan / Tidak Layak):</label>
-          <select id="swapTargetSelect" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white" required></select>
+          <label class="font-semibold text-slate-600 block mb-1">Keperluan Penggunaan</label>
+          <select id="usageKeperluan" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+            <option value="Simulasi">Simulasi / Pelatihan</option>
+            <option value="Darurat Kebakaran">Darurat Kebakaran</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Penyimpanan (Kg)</label>
+            <input id="usagePenyimpanan" type="number" step="any" min="0" value="0" class="w-full p-2 border border-slate-300 rounded-lg" required />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Penggunaan (Kg)</label>
+            <input id="usageBerat" type="number" step="any" min="0" value="6" class="w-full p-2 border border-slate-300 rounded-lg" required />
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Keterangan</label>
+          <input id="usageNote" type="text" placeholder="Contoh: Simulasi tanggap darurat..." class="w-full p-2 border border-slate-300 rounded-lg" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeSwapAssetModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Tukar &amp; Pasangkan</button>
+          <button type="button" onclick="closeAddUsageModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-amber-600 text-white font-semibold hover:bg-amber-700">Simpan Penggunaan</button>
         </div>
       </form>
     </div>
@@ -993,6 +1010,7 @@
       users: [],
       inspections: [],
       licenses: [...FALLBACK_LICENSES],
+      aparUsageLogs: JSON.parse(localStorage.getItem('fireguard_apar_usage') || '[]'),
       selectedQrTitikIds: new Set(),
       selectedQrAssetIds: new Set(),
       activeQrSubTab: 'titik',
@@ -1187,6 +1205,153 @@
     function getAssetKapasitas(a) {
       if (!a) return '-';
       return a.spesifikasi || a.kapasitas || a['Kapasitas'] || '-';
+    }
+
+    function getLocDetail(l) {
+      if (!l) return '-';
+      return l.detail || l.areaDetail || l.detailLokasi || l['Detail Lokasi'] || l.lokasi || '-';
+    }
+
+    function getLocKet(l) {
+      if (!l) return '-';
+      return l.tipeDudukan || l.ket || l.keterangan || l['Keterangan'] || '-';
+    }
+
+    function formatDateDDMMYYYY(val) {
+      if (!val || val === '-') return '-';
+      const d = new Date(val);
+      if (isNaN(d.getTime())) return String(val);
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const yyyy = d.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function sym(val) {
+      if (val === 'OK') return '<span class="font-bold text-emerald-600">✓</span>';
+      if (val === 'NOK') return '<span class="font-bold text-red-600">✕</span>';
+      return '<span class="text-slate-400">-</span>';
+    }
+
+    function renderCadangan() {
+      const tbody = document.getElementById('cadanganTableBody');
+      if (!tbody) return;
+      const backups = state.assets.filter((a) => Boolean(a.cadangan));
+      tbody.innerHTML = backups.map((a) => {
+        const isReady = a.status === 'Cadangan Siap' || a.status === 'Siap Pakai';
+        const statusCls = isReady
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'bg-amber-50 text-amber-700 border border-amber-200';
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-bold text-slate-900">${a.kodeAset}</td>
+          <td class="p-3">${a.kategori}</td>
+          <td class="p-3">${a.subJenis}</td>
+          <td class="p-3">${getAssetKapasitas(a)}</td>
+          <td class="p-3">${a.merk || '-'} / ${a.tahun || '-'}</td>
+          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(getAssetExpired(a))}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${statusCls}">${a.status}</span></td>
+          <td class="p-3 text-right no-print">
+            <button onclick="openSwapAssetModal(${a.id})" class="px-3 py-1 bg-blue-600 text-white rounded-lg text-[11px] font-semibold hover:bg-blue-700">Pasangkan / Tukar</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada unit cadangan.</td></tr>';
+    }
+
+    function renderLisensi() {
+      const tbody = document.getElementById('lisensiTableBody');
+      if (!tbody) return;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      tbody.innerHTML = state.licenses.map((l) => {
+        const expDate = new Date(l.masaBerlaku);
+        const isExpired = !isNaN(expDate.getTime()) && expDate < today;
+        const badgeClass = isExpired
+          ? 'bg-red-50 text-red-700 border border-red-200'
+          : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        const statusText = isExpired ? 'Expired' : 'Aktif';
+        const docCell = l.fileUrl
+          ? `<a href="${l.fileUrl}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat File</a>`
+          : '<span class="text-slate-400">-</span>';
+
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-3 font-mono font-semibold">${l.nip}</td>
+          <td class="p-3 font-semibold text-slate-900">${l.nama}</td>
+          <td class="p-3">${l.jabatan}</td>
+          <td class="p-3">${l.skema}</td>
+          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(l.masaBerlaku)}</td>
+          <td class="p-3">${docCell}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${statusText}</span></td>
+          <td class="p-3 text-right no-print"><button onclick="deleteLisensi(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data lisensi.</td></tr>';
+    }
+
+    async function deleteLisensi(id) {
+      state.licenses = state.licenses.filter((l) => Number(l.id) !== Number(id));
+      renderLisensi();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteLicense', id }) });
+      } catch (err) {
+        console.warn('Offline/CORS saat deleteLicense:', err);
+      }
+    }
+
+    function openEditLocationModal(id) {
+      const l = state.locations.find((x) => Number(x.id) === Number(id));
+      if (!l) return;
+      document.getElementById('editLocId').value = l.id;
+      document.getElementById('editLocKode').value = l.kodeTitik;
+      document.getElementById('editLocStatus').value = l.status || 'Aktif';
+      document.getElementById('editLocGedung').value = l.gedung || '';
+      document.getElementById('editLocLantai').value = l.lantai || '';
+      document.getElementById('editLocDetail').value = getLocDetail(l) === '-' ? '' : getLocDetail(l);
+      document.getElementById('editLocLat').value = l.lat ?? '';
+      document.getElementById('editLocLng').value = l.lng ?? '';
+      document.getElementById('editLocKet').value = getLocKet(l) === '-' ? '' : getLocKet(l);
+      document.getElementById('editLocationModal').classList.remove('hidden');
+      document.getElementById('editLocationModal').classList.add('flex');
+    }
+
+    function closeEditLocationModal() {
+      document.getElementById('editLocationModal').classList.add('hidden');
+      document.getElementById('editLocationModal').classList.remove('flex');
+    }
+
+    async function saveEditLocation(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editLocId').value);
+      const detailVal = document.getElementById('editLocDetail').value.trim();
+      const payload = {
+        action: 'updateLocation',
+        id,
+        kodeTitik: document.getElementById('editLocKode').value.trim(),
+        status: document.getElementById('editLocStatus').value,
+        gedung: document.getElementById('editLocGedung').value.trim(),
+        lantai: document.getElementById('editLocLantai').value.trim(),
+        detail: detailVal,
+        areaDetail: detailVal,
+        lat: Number(document.getElementById('editLocLat').value) || 0,
+        lng: Number(document.getElementById('editLocLng').value) || 0,
+        ket: document.getElementById('editLocKet').value.trim() || '-'
+      };
+      state.locations = state.locations.map((l) => Number(l.id) === id ? { ...l, ...payload } : l);
+      try {
+        localStorage.setItem('fireguard_cache_data', JSON.stringify({
+          locations: state.locations,
+          assets: state.assets,
+          users: state.users,
+          inspections: state.inspections,
+          licenses: state.licenses
+        }));
+      } catch (err) {}
+      closeEditLocationModal();
+      renderAll();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      } catch (err) {
+        console.warn('Offline/CORS saat updateLocation:', err);
+      }
     }
 
     function getRemainingExpiryText(expVal) {
@@ -2487,161 +2652,161 @@
       }
     }
 
-    function renderCadangan() {
-      const tbody = document.getElementById('cadanganTableBody');
-      if (!tbody) return;
-      const backups = state.assets.filter((a) => Boolean(a.cadangan));
-      tbody.innerHTML = backups.map((a) => {
-        const isReady = a.status === 'Cadangan Siap' || a.status === 'Siap Pakai';
-        const statusCls = isReady
-          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'bg-amber-50 text-amber-700 border border-amber-200';
-        return `<tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono font-bold text-slate-900">${a.kodeAset}</td>
-          <td class="p-3">${a.kategori}</td>
-          <td class="p-3">${a.subJenis}</td>
-          <td class="p-3">${getAssetKapasitas(a)}</td>
-          <td class="p-3">${a.merk || '-'} / ${a.tahun || '-'}</td>
-          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(getAssetExpired(a))}</td>
-          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${statusCls}">${a.status}</span></td>
-          <td class="p-3 text-right no-print">
-            <button onclick="openSwapAssetModal(${a.id})" class="px-3 py-1 bg-blue-600 text-white rounded-lg text-[11px] font-semibold hover:bg-blue-700">Pasangkan / Tukar</button>
-          </td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada unit cadangan.</td></tr>';
+    function parseWeightKg(spec) {
+      const m = String(spec || '').match(/(\d+(?:[.,]\d+)?)/);
+      return m ? Number(m[1].replace(',', '.')) : 0;
     }
 
-    function getLocDetail(l) {
-      if (!l) return '-';
-      return l.detail || l.areaDetail || l.detailLokasi || l['Detail Lokasi'] || l.lokasi || '-';
+    function openAddUsageModal() {
+      const modal = document.getElementById('addUsageModal');
+      const sel = document.getElementById('usageAssetSelect');
+      if (!modal || !sel) return;
+      const aparUnits = state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori));
+      sel.innerHTML = aparUnits.map((a) => {
+        const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+        return `<option value="${a.id}">${a.kodeAset} — ${loc?.gedung || 'Gudang'} | ${a.subJenis} ${getAssetKapasitas(a)}</option>`;
+      }).join('');
+      const now = new Date();
+      document.getElementById('usageBulan').value = String(now.getMonth() + 1);
+      document.getElementById('usageTahun').value = String(now.getFullYear());
+      document.getElementById('usagePenyimpanan').value = '0';
+      document.getElementById('usageBerat').value = aparUnits.length ? String(parseWeightKg(getAssetKapasitas(aparUnits[0])) || 6) : '6';
+      document.getElementById('usageNote').value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    function getLocKet(l) {
-      if (!l) return '-';
-      return l.tipeDudukan || l.ket || l.keterangan || l['Keterangan'] || '-';
+    function closeAddUsageModal() {
+      const modal = document.getElementById('addUsageModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
-    function openEditLocationModal(id) {
-      const l = state.locations.find((x) => Number(x.id) === Number(id));
-      if (!l) return;
-      document.getElementById('editLocId').value = l.id;
-      document.getElementById('editLocKode').value = l.kodeTitik;
-      document.getElementById('editLocStatus').value = l.status || 'Aktif';
-      document.getElementById('editLocGedung').value = l.gedung || '';
-      document.getElementById('editLocLantai').value = l.lantai || '';
-      document.getElementById('editLocDetail').value = getLocDetail(l) === '-' ? '' : getLocDetail(l);
-      document.getElementById('editLocLat').value = l.lat ?? '';
-      document.getElementById('editLocLng').value = l.lng ?? '';
-      document.getElementById('editLocKet').value = getLocKet(l) === '-' ? '' : getLocKet(l);
-      document.getElementById('editLocationModal').classList.remove('hidden');
-      document.getElementById('editLocationModal').classList.add('flex');
-    }
-
-    function closeEditLocationModal() {
-      document.getElementById('editLocationModal').classList.add('hidden');
-      document.getElementById('editLocationModal').classList.remove('flex');
-    }
-
-    async function saveEditLocation(e) {
+    function saveAparUsage(e) {
       e.preventDefault();
-      const id = Number(document.getElementById('editLocId').value);
-      const detailVal = document.getElementById('editLocDetail').value.trim();
-      const payload = {
-        action: 'updateLocation',
-        id,
-        kodeTitik: document.getElementById('editLocKode').value.trim(),
-        status: document.getElementById('editLocStatus').value,
-        gedung: document.getElementById('editLocGedung').value.trim(),
-        lantai: document.getElementById('editLocLantai').value.trim(),
-        detail: detailVal,
-        areaDetail: detailVal,
-        lat: Number(document.getElementById('editLocLat').value) || 0,
-        lng: Number(document.getElementById('editLocLng').value) || 0,
-        ket: document.getElementById('editLocKet').value.trim() || '-'
+      const assetId = Number(document.getElementById('usageAssetSelect').value);
+      const asset = state.assets.find((a) => Number(a.id) === assetId);
+      const loc = state.locations.find((l) => Number(l.id) === Number(asset?.lokasiId));
+      const log = {
+        id: Date.now(),
+        assetId,
+        gedung: loc?.gedung || 'Gudang Cadangan',
+        jenis: String(asset?.subJenis || 'POWDER').toUpperCase(),
+        beratSatuan: parseWeightKg(getAssetKapasitas(asset)),
+        bulan: Number(document.getElementById('usageBulan').value),
+        tahun: Number(document.getElementById('usageTahun').value),
+        keperluan: document.getElementById('usageKeperluan').value,
+        penyimpananKg: Number(document.getElementById('usagePenyimpanan').value) || 0,
+        penggunaanKg: Number(document.getElementById('usageBerat').value) || 0,
+        catatan: document.getElementById('usageNote').value.trim()
       };
-      state.locations = state.locations.map((l) => Number(l.id) === id ? { ...l, ...payload } : l);
+      state.aparUsageLogs.push(log);
       try {
-        localStorage.setItem('fireguard_cache_data', JSON.stringify({
-          locations: state.locations,
-          assets: state.assets,
-          users: state.users,
-          inspections: state.inspections,
-          licenses: state.licenses
-        }));
+        localStorage.setItem('fireguard_apar_usage', JSON.stringify(state.aparUsageLogs));
       } catch (err) {}
-      closeEditLocationModal();
-      renderAll();
-      try {
-        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
-      } catch (err) {
-        console.warn('Offline/CORS saat updateLocation:', err);
-      }
-    }
-
-    async function deleteLisensi(id) {
-      state.licenses = state.licenses.filter((l) => Number(l.id) !== Number(id));
-      renderLisensi();
-      try {
-        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'deleteLicense', id }) });
-      } catch (err) {
-        console.warn('Offline/CORS saat deleteLicense:', err);
-      }
-    }
-
-    function renderLisensi() {
-      const tbody = document.getElementById('lisensiTableBody');
-      if (!tbody) return;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      tbody.innerHTML = state.licenses.map((l) => {
-        const expDate = new Date(l.masaBerlaku);
-        const isExpired = !isNaN(expDate.getTime()) && expDate < today;
-        const badgeClass = isExpired
-          ? 'bg-red-50 text-red-700 border border-red-200'
-          : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
-        const statusText = isExpired ? 'Expired' : 'Aktif';
-        const docCell = l.fileUrl
-          ? `<a href="${l.fileUrl}" target="_blank" class="text-blue-600 font-semibold hover:underline">Lihat File</a>`
-          : '<span class="text-slate-400">-</span>';
-
-        return `<tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono font-semibold">${l.nip}</td>
-          <td class="p-3 font-semibold text-slate-900">${l.nama}</td>
-          <td class="p-3">${l.jabatan}</td>
-          <td class="p-3">${l.skema}</td>
-          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(l.masaBerlaku)}</td>
-          <td class="p-3">${docCell}</td>
-          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${badgeClass}">${statusText}</span></td>
-          <td class="p-3 text-right no-print"><button onclick="deleteLisensi(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
-        </tr>`;
-      }).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada data lisensi.</td></tr>';
-    }
-
-    function formatDateDDMMYYYY(val) {
-      if (!val || val === '-') return '-';
-      const d = new Date(val);
-      if (isNaN(d.getTime())) return String(val);
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      return `${dd}-${mm}-${yyyy}`;
-    }
-
-    function sym(val) {
-      if (val === 'OK') return '<span class="font-bold text-emerald-600">✓</span>';
-      if (val === 'NOK') return '<span class="font-bold text-red-600">✕</span>';
-      return '<span class="text-slate-400">-</span>';
+      closeAddUsageModal();
+      document.getElementById('lapKategori').value = 'REKAP_PENGGUNAAN_APAR';
+      renderLaporan();
     }
 
     function renderLaporan() {
       const kat = document.getElementById('lapKategori').value;
       const bln = Number(document.getElementById('lapBulan').value);
       const thn = Number(document.getElementById('lapTahun').value);
+      const signSingle = document.getElementById('lapSignBlock');
+      const signDual = document.getElementById('lapSignBlockDual');
 
       document.getElementById('ttdLokasiTgl').textContent = `${document.getElementById('lapLokasi').value}, ${document.getElementById('lapTgl').value}`;
       document.getElementById('ttdJabatan').textContent = document.getElementById('lapTtdJabatan').value;
       document.getElementById('ttdNama').textContent = document.getElementById('lapTtdNama').value;
+
+      if (kat === 'REKAP_PENGGUNAAN_APAR') {
+        if (signSingle) signSingle.classList.add('hidden');
+        if (signDual) signDual.classList.remove('hidden');
+        document.getElementById('ttdDualLokasiTgl').textContent = `${document.getElementById('lapLokasi').value}, ${document.getElementById('lapTgl').value}`;
+        document.getElementById('lapTitle').textContent = 'REKAP MONITORING APAR';
+        document.getElementById('lapSubtitle').textContent = `PT PLN (PERSERO) UPDL BANJARBARU — PERIODE ${(BULAN_MAP[bln] || String(bln)).toUpperCase()} ${thn}`;
+
+        const aparUnits = state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori));
+        const colMap = new Map();
+        aparUnits.forEach((a) => {
+          const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+          const gedung = loc?.gedung || 'Gudang Cadangan';
+          const jenis = String(a.subJenis || 'POWDER').toUpperCase();
+          const berat = parseWeightKg(getAssetKapasitas(a));
+          const key = `${gedung}|${jenis}|${berat}`;
+          if (!colMap.has(key)) colMap.set(key, { key, gedung, jenis, berat, jumlah: 0 });
+          colMap.get(key).jumlah += 1;
+        });
+        const cols = Array.from(colMap.values());
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+        const thead = `
+          <thead class="bg-slate-100 text-[10px]">
+            <tr>
+              <th colspan="2" class="border border-slate-800 p-1.5 text-left">LOKASI</th>
+              ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.gedung}</th>`).join('')}
+              <th rowspan="4" class="border border-slate-800 p-1.5 text-center font-black">TOTAL</th>
+            </tr>
+            <tr>
+              <th colspan="2" class="border border-slate-800 p-1.5 text-left">JENIS</th>
+              ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.jenis}</th>`).join('')}
+            </tr>
+            <tr>
+              <th colspan="2" class="border border-slate-800 p-1.5 text-left">BERAT (KG)</th>
+              ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.berat}</th>`).join('')}
+            </tr>
+            <tr>
+              <th colspan="2" class="border border-slate-800 p-1.5 text-left">JUMLAH</th>
+              ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.jumlah}</th>`).join('')}
+            </tr>
+          </thead>`;
+
+        const logsYear = state.aparUsageLogs.filter((l) => Number(l.tahun) === thn);
+        let grandSimpan = 0, grandPakai = 0;
+
+        const tbody = months.map((mLabel, mIdx) => {
+          const mNum = mIdx + 1;
+          let rowSimpanTotal = 0;
+          let rowPakaiTotal = 0;
+          const simpanCells = cols.map((c) => {
+            const val = logsYear
+              .filter((l) => l.bulan === mNum && `${l.gedung}|${l.jenis}|${l.beratSatuan}` === c.key)
+              .reduce((s, l) => s + (Number(l.penyimpananKg) || 0), 0);
+            rowSimpanTotal += val;
+            return `<td class="border border-slate-800 p-1 text-center">${val}</td>`;
+          }).join('');
+          const pakaiCells = cols.map((c) => {
+            const val = logsYear
+              .filter((l) => l.bulan === mNum && `${l.gedung}|${l.jenis}|${l.beratSatuan}` === c.key)
+              .reduce((s, l) => s + (Number(l.penggunaanKg) || 0), 0);
+            rowPakaiTotal += val;
+            return `<td class="border border-slate-800 p-1 text-center">${val}</td>`;
+          }).join('');
+          grandSimpan += rowSimpanTotal;
+          grandPakai += rowPakaiTotal;
+          return `
+            <tr class="text-[10px]">
+              <td rowspan="2" class="border border-slate-800 p-1 font-bold text-center align-middle bg-slate-50">${mLabel}</td>
+              <td class="border border-slate-800 p-1 whitespace-nowrap">Penyimpanan (Kg)</td>
+              ${simpanCells}
+              <td class="border border-slate-800 p-1 text-center font-bold">${rowSimpanTotal}</td>
+            </tr>
+            <tr class="text-[10px]">
+              <td class="border border-slate-800 p-1 whitespace-nowrap">Penggunaan (Kg)</td>
+              ${pakaiCells}
+              <td class="border border-slate-800 p-1 text-center font-bold">${rowPakaiTotal}</td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('lapTable').innerHTML = `${thead}<tbody>${tbody}</tbody>`;
+        document.getElementById('lapResume').innerHTML = `<strong>Ringkasan Tahun ${thn}:</strong> Total Penyimpanan: <strong>${grandSimpan} Kg</strong> | Total Penggunaan (Simulasi / Darurat / Lainnya): <strong class="text-red-700">${grandPakai} Kg</strong> | Total Log Tercatat: <strong>${logsYear.length}</strong>`;
+        return;
+      }
+
+      if (signSingle) signSingle.classList.remove('hidden');
+      if (signDual) signDual.classList.add('hidden');
 
       document.getElementById('lapTitle').textContent = kat === 'HIDRAN'
         ? 'MONITORING KONDISI HIDRAN'
