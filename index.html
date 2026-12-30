@@ -39,7 +39,7 @@
         </div>
         <p id="loginError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-xl"></p>
         <button type="submit" class="w-full py-2.5 bg-red-600 text-white font-bold rounded-xl hover:bg-red-700 transition">Masuk ke Portal</button>
-        <p class="text-[11px] text-center text-slate-400">Contoh akun: fulan@gmail.com</p>
+        <p class="text-[11px] text-center text-slate-400">Contoh akun: ahmad.fauzi@pln.co.id / 123456</p>
       </form>
     </div>
   </div>
@@ -279,7 +279,7 @@
           <p id="scanErrorMsg" class="hidden p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs font-semibold"></p>
         </div>
 
-        <!-- FORM INSPEKSI DIPINDAHKAN KE ATAS AGAR NYAMAN DI HP -->
+        <!-- FORM INSPEKSI DITEMPATKAN DI ATAS AGAR FOKUS DI MOBILE -->
         <div id="inspectionFormWrapper" class="hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 text-sm">
           <div class="flex justify-between items-center border-b pb-3">
             <div>
@@ -307,8 +307,8 @@
           <div class="p-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label class="font-bold text-slate-700">Foto Kondisi Saat Inspeksi (Wajib Kamera Langsung)</label>
-                <p id="inspPhotoStatus" class="text-[11px] font-semibold text-red-600 mt-0.5">Belum ada foto — wajib diambil sebelum menyimpan.</p>
+                <label class="font-bold text-slate-700 block">Foto Kondisi Saat Inspeksi (Wajib Kamera Langsung)</label>
+                <span id="inspPhotoStatus" class="text-[11px] font-semibold text-red-600">Belum diambil — wajib</span>
               </div>
               <div class="flex gap-2">
                 <button type="button" onclick="startPhotoCamera()" class="px-3 py-1.5 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800">Buka Kamera</button>
@@ -324,7 +324,7 @@
           </div>
 
           <div class="flex items-center gap-4">
-            <button id="btnSubmitInspection" onclick="submitInspection()" class="px-5 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700 disabled:bg-slate-300 disabled:cursor-not-allowed" disabled>Simpan Inspeksi</button>
+            <button id="btnSubmitInspection" onclick="submitInspection()" class="px-5 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700">Simpan Inspeksi</button>
             <span id="inspMsg" class="text-sm font-semibold"></span>
           </div>
         </div>
@@ -376,15 +376,33 @@
           <div>
             <label class="block font-semibold text-slate-500 mb-1">Kategori</label>
             <select id="lapKategori" onchange="renderLaporan()" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
-              <option value="APAR_APAB">APAR & APAB</option>
+              <option value="APAR_APAB">APAR &amp; APAB</option>
               <option value="HIDRAN">HIDRAN</option>
               <option value="APAT">APAT</option>
+              <option value="AUTOMATION PROTECTION">AUTOMATION PROTECTION</option>
+              <option value="ALARM &amp; DETECTION SYSTEM">ALARM &amp; DETECTION SYSTEM</option>
+              <option value="VACUM DUST COLLECTOR">VACUM DUST COLLECTOR</option>
+              <option value="VACCUM TRUCK">VACCUM TRUCK</option>
+              <option value="FIRE TRUCK (MOBIL DAMKAR)">FIRE TRUCK (MOBIL DAMKAR)</option>
+              <option value="SELF-CONTAIN BREATHING APPARATUS (SCBA)">SELF-CONTAIN BREATHING APPARATUS (SCBA)</option>
+              <option value="AMBULANCE">AMBULANCE</option>
+              <option value="SARANA PENUNJANG PROTEKSI KEBAKARAN">SARANA PENUNJANG PROTEKSI KEBAKARAN</option>
+              <option value="SARANA PENYELAMATAN JIWA">SARANA PENYELAMATAN JIWA</option>
             </select>
           </div>
           <div>
             <label class="block font-semibold text-slate-500 mb-1">Bulan</label>
             <select id="lapBulan" onchange="renderLaporan()" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
               <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
               <option value="11">November</option>
               <option value="12" selected>Desember</option>
             </select>
@@ -398,14 +416,14 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold text-slate-500 mb-1">Lokasi & Tgl Cetak</label>
+            <label class="block font-semibold text-slate-500 mb-1">Lokasi &amp; Tgl Cetak</label>
             <input id="lapLokasi" oninput="renderLaporan()" value="Banjarbaru" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
-            <input id="lapTgl" oninput="renderLaporan()" value="29/12/2026" class="w-full p-1.5 border border-slate-300 rounded-lg" />
+            <input id="lapTgl" oninput="renderLaporan()" value="" class="w-full p-1.5 border border-slate-300 rounded-lg" />
           </div>
           <div>
             <label class="block font-semibold text-slate-500 mb-1">Penandatangan</label>
-            <input id="lapTtdNama" oninput="renderLaporan()" value="Ahmad Fauzi" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
-            <input id="lapTtdJabatan" oninput="renderLaporan()" value="Team Leader K3L & Kam" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
+            <input id="lapTtdNama" oninput="renderLaporan()" value="Fulan" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
+            <input id="lapTtdJabatan" oninput="renderLaporan()" value="Team Leader K3L &amp; Kam" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
           </div>
           <div class="flex items-end">
             <button onclick="window.print()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Cetak A4</button>
@@ -425,11 +443,11 @@
           <p id="lapResume" class="mt-3 text-xs text-slate-800"></p>
           <div class="mt-8 flex justify-end text-xs text-slate-900">
             <div class="text-center w-64">
-              <p id="ttdLokasiTgl">Banjarbaru, 29/12/2026</p>
+              <p id="ttdLokasiTgl">Banjarbaru, -</p>
               <p class="mt-1">Dibuat oleh,</p>
-              <p id="ttdJabatan" class="font-semibold text-slate-700">Team Leader K3L & Kam</p>
+              <p id="ttdJabatan" class="font-semibold text-slate-700">Team Leader K3L &amp; Kam</p>
               <div class="h-14"></div>
-              <p id="ttdNama" class="font-bold underline">Ahmad Fauzi</p>
+              <p id="ttdNama" class="font-bold underline">Fulan</p>
             </div>
           </div>
         </div>
@@ -437,7 +455,7 @@
 
       <!-- 5. PENGATURAN -->
       <section id="view-pengaturan" class="view-section hidden space-y-5">
-        <h2 class="text-xl font-bold text-slate-900">Pengaturan & Hak Akses</h2>
+        <h2 class="text-xl font-bold text-slate-900">Pengaturan &amp; Hak Akses</h2>
         <div class="flex gap-2 border-b border-slate-200 pb-2">
           <button onclick="switchPengaturanTab('user')" id="tabBtnUser" class="px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white">Manajemen User</button>
           <button onclick="switchPengaturanTab('matrix')" id="tabBtnMatrix" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200">Matriks Hak Akses</button>
@@ -587,7 +605,7 @@
             <option>Perlu Tindakan</option>
             <option>Perlu Refill</option>
             <option>Perlu Perbaikan</option>
-            <option>Tidak Layak</option>
+            <option>Tidak Layak (Afkir)</option>
           </select>
         </div>
         <div>
@@ -634,13 +652,39 @@
         <p class="text-slate-700">Aset: <strong id="manageAssetLabel" class="font-mono text-slate-900"></strong></p>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Pilih Tindakan</label>
-          <select id="manageActionSelect" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white">
+          <select id="manageActionSelect" onchange="onManageActionChange()" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white">
             <option value="REFILL">Refill / Pengisian Ulang Selesai (Siap Pakai)</option>
             <option value="REPAIR">Perbaikan Selesai (Siap Pakai)</option>
             <option value="REPLACE">Penggantian Unit (Tukar dengan Unit Cadangan)</option>
             <option value="RETIRED">Nonaktifkan / Afkir (Tidak Layak)</option>
           </select>
         </div>
+
+        <!-- Field Kondisional: Refill -> Tanggal Expired Baru -->
+        <div id="manageRefillGroup" class="space-y-1">
+          <label class="font-semibold text-slate-600 block">Tanggal Masa Expired Baru</label>
+          <input id="manageNewExpired" type="date" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white" />
+        </div>
+
+        <!-- Field Kondisional: Perbaikan -> Reasoning -->
+        <div id="manageRepairGroup" class="hidden space-y-1">
+          <label class="font-semibold text-slate-600 block">Alasan / Detail Perbaikan</label>
+          <textarea id="manageRepairReason" rows="3" placeholder="Jelaskan perbaikan yang telah dilakukan..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-white"></textarea>
+        </div>
+
+        <!-- Field Kondisional: Replace -> Pilih Unit Cadangan Spesifikasi Sama -->
+        <div id="manageReplaceGroup" class="hidden space-y-1">
+          <label class="font-semibold text-slate-600 block">Pilih Unit Cadangan (Jenis &amp; Kapasitas Sama)</label>
+          <select id="manageBackupSelect" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white"></select>
+          <p id="manageBackupHint" class="text-[11px] text-slate-500"></p>
+        </div>
+
+        <!-- Info Kondisional: Afkir -->
+        <div id="manageRetiredGroup" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-medium">
+          Aset akan dinonaktifkan/diafkirkan secara permanen, tidak dapat digunakan kembali, dan akan diberi tanda AFKIR pada hasil scan QR manual.
+        </div>
+
+        <p id="manageActionError" class="hidden text-[11px] font-semibold text-red-600"></p>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeManageAssetModal()" class="px-4 py-2 rounded-xl border border-slate-300">Batal</button>
           <button type="button" onclick="applyManageAction()" class="px-5 py-2 rounded-xl bg-amber-600 text-white font-semibold hover:bg-amber-700">Terapkan</button>
@@ -822,7 +866,7 @@
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeSwapAssetModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Tukar & Pasangkan</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Tukar &amp; Pasangkan</button>
         </div>
       </form>
     </div>
@@ -832,7 +876,7 @@
   <div id="editUserModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
-        <h3 class="font-bold">Edit User & Reset Password</h3>
+        <h3 class="font-bold">Edit User &amp; Reset Password</h3>
         <button onclick="closeEditUser()" class="text-slate-300 hover:text-white font-bold">✕</button>
       </div>
       <form onsubmit="saveUserChanges(event)" class="p-6 space-y-4 text-sm">
@@ -876,7 +920,7 @@
 
     const FALLBACK_ASSETS = [
       { id: 1, lokasiId: 1, kodeAset: 'APAR-SRV-001', kategori: 'APAR', subJenis: 'CO2', spesifikasi: '5 kg', kelas: 'B/C', merk: 'Servvo', tahun: 2023, expired: '2028-05-15', status: 'Siap Pakai', cadangan: false },
-      { id: 2, lokasiId: 2, kodeAset: 'APAR-PNL-002', kategori: 'APAR', subJenis: 'Powder', spesifikasi: '6 kg', kelas: 'A/B/C', merk: 'Chubb', tahun: 2022, expired: '2026-12-01', status: 'Perlu Refill', cadangan: false },
+      { id: 2, lokasiId: 2, kodeAset: 'APAR-PNL-002', kategori: 'APAR', subJenis: 'Powder', spesifikasi: '6 kg', kelas: 'A/B/C', merk: 'Chubb', tahun: 2022, expired: '2026-12-01', status: 'Perlu Tindakan', cadangan: false },
       { id: 3, lokasiId: 3, kodeAset: 'APAB-GDA-001', kategori: 'APAB', subJenis: 'Powder', spesifikasi: '25 kg', kelas: 'A/B/C', merk: 'Yamato', tahun: 2024, expired: '2029-08-01', status: 'Cadangan Siap', cadangan: true },
       { id: 4, lokasiId: 3, kodeAset: 'APAT-GDG-001', kategori: 'APAT', subJenis: 'Bak Pasir & Sekop', spesifikasi: '100 kg', kelas: 'A/B', merk: 'Lokal', tahun: 2023, expired: '-', status: 'Siap Pakai', cadangan: false },
       { id: 5, lokasiId: 4, kodeAset: 'HYD-BOX-001', kategori: 'HIDRAN', subJenis: 'Outdoor Pillar & Box', spesifikasi: 'Selang 30m', kelas: '-', merk: 'Hoos', tahun: 2021, expired: '-', status: 'Siap Pakai', cadangan: false }
@@ -919,7 +963,7 @@
       },
       'Inspektor': {
         dashboard: { v: true, c: false, e: false, d: false },
-        aset: { v: true, c: false, e: false, d: false },
+        aset: { v: false, c: false, e: false, d: false },
         inspeksi: { v: true, c: true, e: true, d: false },
         lisensi: { v: false, c: false, e: false, d: false },
         laporan: { v: true, c: false, e: false, d: false },
@@ -954,6 +998,7 @@
       activeQrSubTab: 'titik',
       currentUser: null,
       sidebarCollapsed: false,
+      selectedGpsLocId: null,
       roleMatrix: loadSavedRoleMatrix()
     };
 
@@ -993,6 +1038,14 @@
       }
     }
 
+    function getNormalizedRoleKey(roleName) {
+      const r = String(roleName || '').trim().toLowerCase();
+      if (r.includes('admin') || r.includes('hse')) return 'Admin / HSE';
+      if (r.includes('inspekt')) return 'Inspektor';
+      if (r.includes('view')) return 'Viewer';
+      return roleName || 'Viewer';
+    }
+
     function applyCurrentUserUI() {
       if (!state.currentUser) return;
       const nameEl = document.getElementById('currentUserName');
@@ -1002,14 +1055,6 @@
       if (roleEl) roleEl.textContent = state.currentUser.role;
       if (inspEl) inspEl.value = state.currentUser.nama;
       applyRoleAccess();
-    }
-
-    function getNormalizedRoleKey(roleName) {
-      const r = String(roleName || '').trim().toLowerCase();
-      if (r.includes('admin') || r.includes('hse')) return 'Admin / HSE';
-      if (r.includes('inspektor') || r.includes('inspector')) return 'Inspektor';
-      if (r.includes('viewer')) return 'Viewer';
-      return roleName || 'Viewer';
     }
 
     function applyRoleAccess() {
@@ -1116,10 +1161,15 @@
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        const menuKey = btn.dataset.menu;
+        const roleKey = getNormalizedRoleKey(state.currentUser?.role);
+        const perms = state.roleMatrix[roleKey] || DEFAULT_ROLE_MATRIX[roleKey] || DEFAULT_ROLE_MATRIX['Viewer'];
+        if (!perms[menuKey]?.v) return;
+
         document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('bg-red-600', 'text-white'));
         btn.classList.add('bg-red-600', 'text-white');
         document.querySelectorAll('.view-section').forEach((s) => s.classList.add('hidden'));
-        const target = document.getElementById('view-' + btn.dataset.menu);
+        const target = document.getElementById('view-' + menuKey);
         if (target) target.classList.remove('hidden');
       });
     });
@@ -1210,9 +1260,11 @@
         const insList = state.inspections.filter((i) => Number(i.assetId) === Number(asset?.id));
         const lastIns = insList[insList.length - 1];
         const expVal = getAssetExpired(asset);
+        const isAfkir = String(asset?.status || '').toLowerCase().includes('tidak layak') || String(asset?.status || '').toLowerCase().includes('afkir');
 
         title.textContent = 'Detail Aset: ' + kode;
         content.innerHTML = asset ? `
+          ${isAfkir ? `<div class="p-3 bg-red-600 text-white rounded-xl text-xs font-bold text-center">PERINGATAN: ASET INI TELAH DINONAKTIFKAN / AFKIR — TIDAK DAPAT DIGUNAKAN</div>` : ''}
           <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
             <div><p class="text-slate-500">Kategori</p><p class="font-bold">${asset.kategori}</p></div>
             <div><p class="text-slate-500">Jenis</p><p class="font-bold">${asset.subJenis}</p></div>
@@ -1264,6 +1316,12 @@
           ? 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white'
           : 'px-3.5 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
       });
+      if (tab === 'peta') {
+        setTimeout(() => {
+          renderGpsMap(state.selectedGpsLocId);
+          if (gpsLeafletMap) gpsLeafletMap.invalidateSize();
+        }, 120);
+      }
     }
 
     function switchQrSubTab(sub) {
@@ -1566,9 +1624,51 @@
       const a = state.assets.find((x) => Number(x.id) === Number(id));
       if (!a) return;
       document.getElementById('manageAssetId').value = a.id;
-      document.getElementById('manageAssetLabel').textContent = `${a.kodeAset} (${a.status})`;
+      document.getElementById('manageAssetLabel').textContent = `${a.kodeAset} (${a.subJenis} / ${getAssetKapasitas(a)} — ${a.status})`;
+      document.getElementById('manageActionSelect').value = 'REFILL';
+      document.getElementById('manageNewExpired').value = '';
+      document.getElementById('manageRepairReason').value = '';
+      document.getElementById('manageActionError').classList.add('hidden');
+      onManageActionChange();
       document.getElementById('manageAssetModal').classList.remove('hidden');
       document.getElementById('manageAssetModal').classList.add('flex');
+    }
+
+    function onManageActionChange() {
+      const act = document.getElementById('manageActionSelect').value;
+      const assetId = Number(document.getElementById('manageAssetId').value);
+      const asset = state.assets.find((a) => Number(a.id) === assetId);
+
+      document.getElementById('manageRefillGroup').classList.toggle('hidden', act !== 'REFILL');
+      document.getElementById('manageRepairGroup').classList.toggle('hidden', act !== 'REPAIR');
+      document.getElementById('manageReplaceGroup').classList.toggle('hidden', act !== 'REPLACE');
+      document.getElementById('manageRetiredGroup').classList.toggle('hidden', act !== 'RETIRED');
+      document.getElementById('manageActionError').classList.add('hidden');
+
+      if (act === 'REPLACE' && asset) {
+        const sel = document.getElementById('manageBackupSelect');
+        const hint = document.getElementById('manageBackupHint');
+        const targetJenis = String(asset.subJenis || '').trim().toLowerCase();
+        const targetKap = String(getAssetKapasitas(asset)).trim().toLowerCase();
+
+        const matchingBackups = state.assets.filter((b) =>
+          Boolean(b.cadangan) &&
+          Number(b.id) !== Number(asset.id) &&
+          (b.status === 'Cadangan Siap' || b.status === 'Siap Pakai') &&
+          String(b.subJenis || '').trim().toLowerCase() === targetJenis &&
+          String(getAssetKapasitas(b)).trim().toLowerCase() === targetKap
+        );
+
+        if (matchingBackups.length) {
+          sel.innerHTML = matchingBackups.map((b) =>
+            `<option value="${b.id}">${b.kodeAset} — ${b.subJenis} / ${getAssetKapasitas(b)} (${b.status})</option>`
+          ).join('');
+          hint.textContent = `Ditemukan ${matchingBackups.length} unit cadangan yang cocok.`;
+        } else {
+          sel.innerHTML = '<option value="">Tidak ada unit cadangan dengan jenis & kapasitas yang sama</option>';
+          hint.textContent = `Dibutuhkan unit cadangan siap pakai dengan jenis "${asset.subJenis}" dan kapasitas "${getAssetKapasitas(asset)}".`;
+        }
+      }
     }
 
     function closeManageAssetModal() {
@@ -1579,17 +1679,48 @@
     function applyManageAction() {
       const id = Number(document.getElementById('manageAssetId').value);
       const act = document.getElementById('manageActionSelect').value;
+      const errEl = document.getElementById('manageActionError');
       const asset = state.assets.find((a) => Number(a.id) === id);
       if (!asset) return;
+      errEl.classList.add('hidden');
 
-      if (act === 'REFILL' || act === 'REPAIR') {
+      if (act === 'REFILL') {
+        const newExp = document.getElementById('manageNewExpired').value;
+        if (!newExp) {
+          errEl.textContent = 'Harap isi Tanggal Masa Expired Baru untuk tindakan Refill.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        asset.expired = newExp;
         asset.status = 'Siap Pakai';
+      } else if (act === 'REPAIR') {
+        const reason = document.getElementById('manageRepairReason').value.trim();
+        if (!reason) {
+          errEl.textContent = 'Harap isi alasan / detail perbaikan yang telah dilakukan.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        asset.status = 'Siap Pakai';
+        asset.catatanPerbaikan = reason;
       } else if (act === 'RETIRED') {
-        asset.status = 'Tidak Layak';
+        asset.status = 'Tidak Layak (Afkir)';
+        asset.cadangan = false;
       } else if (act === 'REPLACE') {
-        closeManageAssetModal();
-        switchAsetTab('cadangan');
-        return;
+        const backupId = Number(document.getElementById('manageBackupSelect').value);
+        const backup = state.assets.find((b) => Number(b.id) === backupId);
+        if (!backup) {
+          errEl.textContent = 'Pilih unit cadangan yang tersedia dengan spesifikasi sama.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const oldBackupLocId = backup.lokasiId;
+        const oldTargetLocId = asset.lokasiId;
+        backup.lokasiId = oldTargetLocId;
+        backup.cadangan = false;
+        backup.status = 'Siap Pakai';
+        asset.lokasiId = oldBackupLocId;
+        asset.cadangan = true;
+        asset.status = 'Perlu Perbaikan';
       }
       closeManageAssetModal();
       renderAll();
@@ -1781,6 +1912,17 @@
         inspNameEl.value = state.currentUser.nama;
       }
 
+      document.getElementById('inspPhotoData').value = '';
+      const photoStatusEl = document.getElementById('inspPhotoStatus');
+      if (photoStatusEl) {
+        photoStatusEl.textContent = 'Belum diambil — wajib';
+        photoStatusEl.className = 'text-[11px] font-semibold text-red-600';
+      }
+      const previewEl = document.getElementById('inspPhotoPreview');
+      if (previewEl) previewEl.classList.add('hidden');
+      const retakeBtn = document.getElementById('btnRetakePhoto');
+      if (retakeBtn) retakeBtn.classList.add('hidden');
+
       const items = getChecklistItemsByCategory(asset.kategori);
       document.getElementById('dynamicChecklistArea').innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
@@ -1799,21 +1941,9 @@
         </div>
       `;
 
-      document.getElementById('inspectionFormWrapper').classList.remove('hidden');
       const statusLists = document.getElementById('inspectionStatusLists');
       if (statusLists) statusLists.classList.add('hidden');
-      document.getElementById('inspPhotoData').value = '';
-      const photoPreview = document.getElementById('inspPhotoPreview');
-      if (photoPreview) photoPreview.classList.add('hidden');
-      const btnRetake = document.getElementById('btnRetakePhoto');
-      if (btnRetake) btnRetake.classList.add('hidden');
-      const photoStatus = document.getElementById('inspPhotoStatus');
-      if (photoStatus) {
-        photoStatus.textContent = 'Belum ada foto — wajib diambil sebelum menyimpan.';
-        photoStatus.className = 'text-[11px] font-semibold text-red-600 mt-0.5';
-      }
-      const btnSubmit = document.getElementById('btnSubmitInspection');
-      if (btnSubmit) btnSubmit.disabled = true;
+      document.getElementById('inspectionFormWrapper').classList.remove('hidden');
       document.getElementById('inspMsg').textContent = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1915,18 +2045,16 @@
       const preview = document.getElementById('inspPhotoPreview');
       const btnCapture = document.getElementById('btnCapturePhoto');
       const btnRetake = document.getElementById('btnRetakePhoto');
+      const photoStatusEl = document.getElementById('inspPhotoStatus');
       const msgEl = document.getElementById('inspMsg');
 
       preview.classList.add('hidden');
       btnRetake.classList.add('hidden');
       document.getElementById('inspPhotoData').value = '';
-      const photoStatus = document.getElementById('inspPhotoStatus');
-      if (photoStatus) {
-        photoStatus.textContent = 'Belum ada foto — wajib diambil sebelum menyimpan.';
-        photoStatus.className = 'text-[11px] font-semibold text-red-600 mt-0.5';
+      if (photoStatusEl) {
+        photoStatusEl.textContent = 'Belum diambil — wajib';
+        photoStatusEl.className = 'text-[11px] font-semibold text-red-600';
       }
-      const btnSubmit = document.getElementById('btnSubmitInspection');
-      if (btnSubmit) btnSubmit.disabled = true;
 
       try {
         photoCameraStream = await navigator.mediaDevices.getUserMedia({
@@ -1949,6 +2077,7 @@
       const preview = document.getElementById('inspPhotoPreview');
       const btnCapture = document.getElementById('btnCapturePhoto');
       const btnRetake = document.getElementById('btnRetakePhoto');
+      const photoStatusEl = document.getElementById('inspPhotoStatus');
 
       canvas.width = video.videoWidth || 640;
       canvas.height = video.videoHeight || 480;
@@ -1959,19 +2088,15 @@
       document.getElementById('inspPhotoData').value = dataUrl;
       preview.src = dataUrl;
       preview.classList.remove('hidden');
+      if (photoStatusEl) {
+        photoStatusEl.textContent = 'Foto siap dikirim ✓';
+        photoStatusEl.className = 'text-[11px] font-semibold text-emerald-600';
+      }
 
       stopPhotoCamera();
       video.classList.add('hidden');
       btnCapture.classList.add('hidden');
       btnRetake.classList.remove('hidden');
-
-      const photoStatus = document.getElementById('inspPhotoStatus');
-      if (photoStatus) {
-        photoStatus.textContent = 'Foto berhasil diambil — siap dikirim.';
-        photoStatus.className = 'text-[11px] font-semibold text-emerald-600 mt-0.5';
-      }
-      const btnSubmit = document.getElementById('btnSubmitInspection');
-      if (btnSubmit) btnSubmit.disabled = false;
     }
 
     function stopPhotoCamera() {
@@ -1991,19 +2116,19 @@
       const msgEl = document.getElementById('inspMsg');
 
       const items = getChecklistItemsByCategory(kat);
-      const unfilled = [];
+      const missingItems = [];
       items.forEach((it) => {
         const el = document.getElementById('chk_' + it.key);
-        const val = el ? el.value.trim() : '';
+        const val = el ? el.value : '';
         if (!val) {
-          unfilled.push(it.label);
+          missingItems.push(it.label);
         } else {
           checklist[it.key] = val;
         }
       });
 
-      if (unfilled.length > 0) {
-        msgEl.textContent = `Harap isi semua indikator terlebih dahulu! (${unfilled.length} indikator belum dipilih)`;
+      if (missingItems.length > 0) {
+        msgEl.textContent = `Harap isi semua indikator terlebih dahulu! (${missingItems.length} indikator belum dipilih)`;
         msgEl.className = 'text-sm font-semibold text-red-600';
         return;
       }
@@ -2017,11 +2142,13 @@
       const statusAkhir = Object.values(checklist).includes('NOK') ? 'Perlu Tindakan' : 'Siap Pakai';
       const inspektor = document.getElementById('inspName').value || 'Inspektor';
       const catatan = document.getElementById('inspNote').value || 'Inspeksi selesai.';
-
-      msgEl.textContent = 'Menyimpan ke server Google Sheets...';
-      msgEl.className = 'text-sm font-semibold text-slate-600';
+      const now = new Date();
+      const curBulan = now.getMonth() + 1;
+      const curTahun = now.getFullYear();
 
       const sendToGas = async () => {
+        msgEl.textContent = 'Menyimpan ke server GAS...';
+        msgEl.className = 'text-sm font-semibold text-blue-600';
         try {
           const res = await fetch(GAS_API_URL, {
             method: 'POST',
@@ -2035,17 +2162,12 @@
           const result = await res.json();
           if (result && result.status === 'ok') {
             if (asset) asset.status = statusAkhir;
-            const now = new Date();
-            state.inspections = state.inspections.filter((i) => !(Number(i.assetId) === assetId && Number(i.bulan) === (now.getMonth() + 1) && Number(i.tahun) === now.getFullYear()));
+            state.inspections = state.inspections.filter((i) => !(Number(i.assetId) === assetId && Number(i.bulan) === curBulan && Number(i.tahun) === curTahun));
             state.inspections.push({
               id: result.id || Date.now(),
-              assetId,
-              bulan: now.getMonth() + 1,
-              tahun: now.getFullYear(),
+              assetId, bulan: curBulan, tahun: curTahun,
               tglInspeksi: now.toLocaleString('id-ID'),
-              inspektor,
-              statusAkhir,
-              catatan,
+              inspektor, statusAkhir, catatan,
               fotoUrl: result.fotoUrl || fotoUrl,
               checklistJson: JSON.stringify(checklist)
             });
@@ -2062,11 +2184,11 @@
             msgEl.textContent = `Berhasil tersimpan ke Google Sheets! Status ${asset?.kodeAset}: ${statusAkhir}`;
             msgEl.className = 'text-sm font-semibold text-emerald-600';
           } else {
-            msgEl.textContent = `Gagal menyimpan ke GAS: ${result?.message || 'Respons server tidak valid.'}`;
+            msgEl.textContent = `Gagal menyimpan ke GAS: ${result?.message || 'Respons server tidak valid'}`;
             msgEl.className = 'text-sm font-semibold text-red-600';
           }
         } catch (err) {
-          msgEl.textContent = `Gagal terhubung ke server GAS (${err.message || 'Offline'}). Data belum tersimpan di Spreadsheet.`;
+          msgEl.textContent = `Gagal terhubung ke GAS (${err.message || err}). Data belum tersimpan ke Spreadsheet.`;
           msgEl.className = 'text-sm font-semibold text-red-600';
         }
       };
@@ -2521,16 +2643,27 @@
       document.getElementById('ttdJabatan').textContent = document.getElementById('lapTtdJabatan').value;
       document.getElementById('ttdNama').textContent = document.getElementById('lapTtdNama').value;
 
-      document.getElementById('lapTitle').textContent = kat === 'HIDRAN' ? 'MONITORING KONDISI HIDRAN' : kat === 'APAT' ? 'MONITORING KONDISI APAT' : 'MONITORING KONDISI APAR';
+      document.getElementById('lapTitle').textContent = kat === 'HIDRAN'
+        ? 'MONITORING KONDISI HIDRAN'
+        : kat === 'APAR_APAB'
+          ? 'MONITORING KONDISI APAR'
+          : `MONITORING KONDISI ${kat}`;
       document.getElementById('lapSubtitle').textContent = `UPDL Banjarbaru Periode ${BULAN_MAP[bln] || bln} ${thn}`;
 
       const rows = state.assets.filter((a) => kat === 'APAR_APAB' ? ['APAR', 'APAB'].includes(a.kategori) : a.kategori === kat);
 
       if (kat === 'HIDRAN') {
+        let ok = 0, notOk = 0, belum = 0;
         const tbody = rows.map((a, idx) => {
           const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
           const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
           const ev = (keys) => !ins ? '-' : keys.every((k) => chk[k] === 'OK') ? 'OK' : 'NOK';
+          if (ins) {
+            if (ins.statusAkhir === 'Siap Pakai') ok++;
+            else notOk++;
+          } else {
+            belum++;
+          }
           return `<tr>
             <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
             <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
@@ -2548,11 +2681,11 @@
             <th class="border border-slate-800 p-2">Pillar</th><th class="border border-slate-800 p-2">Box</th><th class="border border-slate-800 p-2">Hose</th><th class="border border-slate-800 p-2">Nozzle</th>
             <th class="border border-slate-800 p-2">Keterangan</th>
           </tr></thead><tbody>${tbody}</tbody>`;
-        document.getElementById('lapResume').innerHTML = `<strong>Resume HIDRAN:</strong> Total: <strong>${rows.length}</strong>`;
+        document.getElementById('lapResume').innerHTML = `<strong>Resume HIDRAN:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
         return;
       }
 
-      if (kat === 'APAT') {
+      if (kat !== 'APAR_APAB') {
         let ok = 0, notOk = 0, belum = 0;
         const tbody = rows.map((a, idx) => {
           const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
@@ -2590,11 +2723,11 @@
             </tr>
           </thead>
           <tbody>${tbody}</tbody>`;
-        document.getElementById('lapResume').innerHTML = `<strong>Resume APAT:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
+        document.getElementById('lapResume').innerHTML = `<strong>Resume ${kat}:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
         return;
       }
 
-      let ok = 0, belum = 0, expiredCount = 0, warningCount = 0;
+      let ok = 0, notOk = 0, belum = 0, expiredCount = 0, warningCount = 0;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
@@ -2603,7 +2736,12 @@
         const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
         const expVal = getAssetExpired(a);
         const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
-        if (ins) { if (a.status === 'Siap Pakai') ok++; } else { belum++; }
+        if (ins) {
+          if (a.status === 'Siap Pakai') ok++;
+          else notOk++;
+        } else {
+          belum++;
+        }
 
         if (expVal !== '-') {
           const expDate = new Date(expVal);
@@ -2635,7 +2773,7 @@
           <th class="border border-slate-800 p-2">Tekanan</th><th class="border border-slate-800 p-2">Pin</th><th class="border border-slate-800 p-2">Selang</th><th class="border border-slate-800 p-2">Handle</th>
           <th class="border border-slate-800 p-2">Keterangan</th>
         </tr></thead><tbody>${tbody}</tbody>`;
-      document.getElementById('lapResume').innerHTML = `<strong>Resume:</strong> Total: <strong>${rows.length}</strong> | Jumlah OK: <strong class="text-emerald-700">${ok}</strong> | Expired: <strong class="text-red-700">${expiredCount}</strong> | Warning (H-30): <strong class="text-amber-600">${warningCount}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
+      document.getElementById('lapResume').innerHTML = `<strong>Resume:</strong> Total: <strong>${rows.length}</strong> | Jumlah OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Expired: <strong class="text-red-700">${expiredCount}</strong> | Warning (H-30): <strong class="text-amber-600">${warningCount}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
     }
 
     function switchPengaturanTab(tab) {
@@ -2784,7 +2922,16 @@
       checkSessionAuth();
     }
 
-    window.addEventListener('DOMContentLoaded', loadDataFromGAS);
+    window.addEventListener('DOMContentLoaded', () => {
+      const lapTglEl = document.getElementById('lapTgl');
+      if (lapTglEl) {
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        lapTglEl.value = `${dd}/${mm}/${now.getFullYear()}`;
+      }
+      loadDataFromGAS();
+    });
   </script>
 </body>
 </html>
