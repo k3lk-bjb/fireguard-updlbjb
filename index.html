@@ -1086,6 +1086,30 @@
       return window.location.href.split('?')[0];
     }
 
+    function getAssetExpired(a) {
+      if (!a) return '-';
+      const val = a.expired || a.tglExpired || a.tanggalExpired || a['Tanggal Expired'] || a['Expired'] || '';
+      return val && String(val).trim() !== '' ? val : '-';
+    }
+
+    function getAssetKapasitas(a) {
+      if (!a) return '-';
+      return a.spesifikasi || a.kapasitas || a['Kapasitas'] || '-';
+    }
+
+    function getRemainingExpiryText(expVal) {
+      if (!expVal || expVal === '-') return '-';
+      const expDate = new Date(expVal);
+      if (isNaN(expDate.getTime())) return '-';
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      expDate.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return `Expired ${Math.abs(diffDays)} hari lalu`;
+      if (diffDays === 0) return 'Expired hari ini';
+      return `${diffDays} hari lagi`;
+    }
+
     function openPublicScan(type, kode) {
       const pubView = document.getElementById('publicScanView');
       const mainShell = document.getElementById('mainAppShell');
@@ -1097,24 +1121,44 @@
         const asset = state.assets.find((a) => Number(a.lokasiId) === Number(loc?.id));
         const insList = state.inspections.filter((i) => Number(i.assetId) === Number(asset?.id));
         const lastIns = insList[insList.length - 1];
+        let temuanItems = [];
+        if (lastIns && lastIns.checklistJson) {
+          try {
+            const chk = JSON.parse(lastIns.checklistJson || '{}');
+            temuanItems = Object.entries(chk).filter(([, v]) => v === 'NOK').map(([k]) => k.replace(/_/g, ' ').toUpperCase());
+          } catch (e) {}
+        }
 
         title.textContent = 'Hasil Inspeksi Titik: ' + kode;
         content.innerHTML = `
-          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
             <p class="text-xs text-slate-500">Lokasi Terpasang</p>
-            <p class="font-bold text-slate-900">${loc ? loc.gedung + ' — ' + loc.detail : kode}</p>
-            <p class="text-xs text-slate-600 mt-1">Aset: <strong class="font-mono">${asset ? asset.kodeAset : 'Kosong'}</strong></p>
+            <p class="font-bold text-slate-900">${loc ? (loc.gedung ? loc.gedung + ' — ' : '') + getLocDetail(loc) : kode}</p>
+            ${asset ? `
+              <div class="pt-2 mt-2 border-t border-slate-200 grid grid-cols-2 gap-1.5 text-xs">
+                <div><span class="text-slate-500">Kode Aset:</span> <strong class="font-mono">${asset.kodeAset}</strong></div>
+                <div><span class="text-slate-500">Kategori:</span> <strong>${asset.kategori}</strong></div>
+                <div><span class="text-slate-500">Jenis / Kap.:</span> <strong>${asset.subJenis} / ${getAssetKapasitas(asset)}</strong></div>
+                <div><span class="text-slate-500">Kondisi Aset:</span> <strong>${asset.status}</strong></div>
+              </div>
+            ` : '<p class="text-xs text-slate-600 mt-1">Aset: <strong>Kosong</strong></p>'}
           </div>
           ${lastIns ? `
             <div class="space-y-2">
               <p class="text-xs font-bold text-slate-600 uppercase">Foto Kondisi Saat Inspeksi</p>
               <img src="${lastIns.fotoUrl || 'https://placehold.co/400x260/10b981/ffffff?text=Foto+Inspeksi'}" alt="Foto Inspeksi" class="w-full h-48 object-cover rounded-xl border" />
               <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs space-y-1">
-                <p><strong>Status:</strong> ${lastIns.statusAkhir}</p>
+                <p><strong>Status Inspeksi:</strong> ${lastIns.statusAkhir}</p>
                 <p><strong>Inspektor:</strong> ${lastIns.inspektor}</p>
                 <p><strong>Waktu:</strong> ${lastIns.tglInspeksi || (lastIns.bulan + '/' + lastIns.tahun)}</p>
                 <p><strong>Catatan:</strong> ${lastIns.catatan}</p>
               </div>
+              ${temuanItems.length ? `
+                <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+                  <p class="font-bold">Temuan Inspeksi (${temuanItems.length}):</p>
+                  <p class="mt-0.5">${temuanItems.join(', ')}</p>
+                </div>
+              ` : ''}
             </div>
           ` : '<p class="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl border border-amber-200">Belum ada riwayat inspeksi di titik ini.</p>'}
         `;
@@ -1123,15 +1167,18 @@
         const loc = state.locations.find((l) => Number(l.id) === Number(asset?.lokasiId));
         const insList = state.inspections.filter((i) => Number(i.assetId) === Number(asset?.id));
         const lastIns = insList[insList.length - 1];
+        const expVal = getAssetExpired(asset);
 
         title.textContent = 'Detail Aset: ' + kode;
         content.innerHTML = asset ? `
           <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
             <div><p class="text-slate-500">Kategori</p><p class="font-bold">${asset.kategori}</p></div>
             <div><p class="text-slate-500">Jenis</p><p class="font-bold">${asset.subJenis}</p></div>
-            <div><p class="text-slate-500">Kapasitas</p><p class="font-bold">${asset.spesifikasi}</p></div>
-            <div><p class="text-slate-500">Masa Berlaku</p><p class="font-bold">${formatDateDDMMYYYY(asset.expired)}</p></div>
-            <div class="col-span-2"><p class="text-slate-500">Lokasi Penempatan</p><p class="font-bold">${loc ? loc.kodeTitik + ' — ' + loc.detail : '-'}</p></div>
+            <div><p class="text-slate-500">Kapasitas</p><p class="font-bold">${getAssetKapasitas(asset)}</p></div>
+            <div><p class="text-slate-500">Kondisi Tercatat</p><p class="font-bold">${asset.status || '-'}</p></div>
+            <div><p class="text-slate-500">Masa Berlaku</p><p class="font-bold">${formatDateDDMMYYYY(expVal)}</p></div>
+            <div><p class="text-slate-500">Sisa Masa Berlaku</p><p class="font-bold">${getRemainingExpiryText(expVal)}</p></div>
+            <div class="col-span-2"><p class="text-slate-500">Lokasi Penempatan</p><p class="font-bold">${loc ? `${loc.kodeTitik} — ${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : (asset.cadangan ? 'Gudang Cadangan' : '-')}</p></div>
           </div>
           <div class="text-xs space-y-2">
             <p class="font-bold text-slate-600 uppercase">Hasil Inspeksi Terakhir</p>
@@ -1921,7 +1968,10 @@
       const belumDiperiksa = state.assets.length - sudahDiperiksa;
       const siap = state.assets.filter((a) => a.status === 'Siap Pakai').length;
       const tidakSiap = state.assets.filter((a) => ['Tidak Siap', 'Perlu Refill', 'Perlu Perbaikan'].includes(a.status)).length;
-      const expired = state.assets.filter((a) => a.expired !== '-' && new Date(a.expired) < new Date()).length;
+      const expired = state.assets.filter((a) => {
+        const expVal = getAssetExpired(a);
+        return expVal !== '-' && new Date(expVal) < new Date();
+      }).length;
       const cadangan = state.assets.filter((a) => Boolean(a.cadangan)).length;
       const refill = state.assets.filter((a) => a.status === 'Perlu Refill' || a.status === 'Perlu Perbaikan').length;
 
@@ -2212,9 +2262,9 @@
           <td class="p-3 font-mono font-bold text-slate-900">${a.kodeAset}</td>
           <td class="p-3">${a.kategori}</td>
           <td class="p-3">${a.subJenis}</td>
-          <td class="p-3">${a.spesifikasi}</td>
+          <td class="p-3">${getAssetKapasitas(a)}</td>
           <td class="p-3">${a.merk || '-'} / ${a.tahun || '-'}</td>
-          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(a.expired)}</td>
+          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(getAssetExpired(a))}</td>
           <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${statusCls}">${a.status}</span></td>
           <td class="p-3 text-right no-print">
             <button onclick="openSwapAssetModal(${a.id})" class="px-3 py-1 bg-blue-600 text-white rounded-lg text-[11px] font-semibold hover:bg-blue-700">Pasangkan / Tukar</button>
@@ -2390,6 +2440,7 @@
         let ok = 0, notOk = 0, belum = 0;
         const tbody = rows.map((a, idx) => {
           const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+          const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
           const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
           const isOk = ins && ins.statusAkhir === 'Siap Pakai';
           const isNotOk = ins && ins.statusAkhir !== 'Siap Pakai';
@@ -2400,8 +2451,8 @@
           return `<tr>
             <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
             <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
-            <td class="border border-slate-800 p-2">${loc ? loc.detail : '-'}</td>
-            <td class="border border-slate-800 p-2">${a.subJenis} / ${a.spesifikasi}</td>
+            <td class="border border-slate-800 p-2">${locLabel}</td>
+            <td class="border border-slate-800 p-2">${a.subJenis} / ${getAssetKapasitas(a)}</td>
             <td class="border border-slate-800 p-2 text-center">${isOk ? sym('OK') : ''}</td>
             <td class="border border-slate-800 p-2 text-center">${isNotOk ? sym('NOK') : ''}</td>
             <td class="border border-slate-800 p-2">${ins ? ins.catatan : 'Belum diperiksa'}</td>
@@ -2433,11 +2484,13 @@
 
       const tbody = rows.map((a, idx) => {
         const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+        const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
+        const expVal = getAssetExpired(a);
         const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
         if (ins) { if (a.status === 'Siap Pakai') ok++; } else { belum++; }
 
-        if (a.expired && a.expired !== '-') {
-          const expDate = new Date(a.expired);
+        if (expVal !== '-') {
+          const expDate = new Date(expVal);
           if (!isNaN(expDate.getTime())) {
             expDate.setHours(0, 0, 0, 0);
             const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
@@ -2450,9 +2503,9 @@
         return `<tr>
           <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
           <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
-          <td class="border border-slate-800 p-2">${loc ? loc.detail : '-'}</td>
-          <td class="border border-slate-800 p-2">${a.subJenis} / ${a.spesifikasi}</td>
-          <td class="border border-slate-800 p-2 text-center whitespace-nowrap">${formatDateDDMMYYYY(a.expired)}</td>
+          <td class="border border-slate-800 p-2">${locLabel}</td>
+          <td class="border border-slate-800 p-2">${a.subJenis} / ${getAssetKapasitas(a)}</td>
+          <td class="border border-slate-800 p-2 text-center whitespace-nowrap">${formatDateDDMMYYYY(expVal)}</td>
           <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.tekanan || 'OK') : '-'}</td>
           <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.pin || 'OK') : '-'}</td>
           <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.selang || 'OK') : '-'}</td>
