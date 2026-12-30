@@ -1001,9 +1001,17 @@
       applyRoleAccess();
     }
 
+    function getNormalizedRoleKey(roleName) {
+      const r = String(roleName || '').trim().toLowerCase();
+      if (r.includes('admin') || r.includes('hse')) return 'Admin / HSE';
+      if (r.includes('inspektor') || r.includes('inspector')) return 'Inspektor';
+      if (r.includes('viewer')) return 'Viewer';
+      return roleName || 'Viewer';
+    }
+
     function applyRoleAccess() {
-      const role = state.currentUser?.role || 'Admin / HSE';
-      const perms = state.roleMatrix[role] || DEFAULT_ROLE_MATRIX['Viewer'];
+      const roleKey = getNormalizedRoleKey(state.currentUser?.role);
+      const perms = state.roleMatrix[roleKey] || DEFAULT_ROLE_MATRIX[roleKey] || DEFAULT_ROLE_MATRIX['Viewer'];
       let firstAllowedMenu = null;
       let activeMenuIsAllowed = false;
 
@@ -1029,11 +1037,12 @@
     }
 
     function toggleRolePermission(role, menuKey, perm) {
-      if (!state.roleMatrix[role]) state.roleMatrix[role] = {};
-      if (!state.roleMatrix[role][menuKey]) {
-        state.roleMatrix[role][menuKey] = { v: false, c: false, e: false, d: false };
+      const roleKey = getNormalizedRoleKey(role);
+      if (!state.roleMatrix[roleKey]) state.roleMatrix[roleKey] = {};
+      if (!state.roleMatrix[roleKey][menuKey]) {
+        state.roleMatrix[roleKey][menuKey] = { v: false, c: false, e: false, d: false };
       }
-      state.roleMatrix[role][menuKey][perm] = !state.roleMatrix[role][menuKey][perm];
+      state.roleMatrix[roleKey][menuKey][perm] = !state.roleMatrix[roleKey][menuKey][perm];
       try {
         localStorage.setItem('fireguard_role_matrix', JSON.stringify(state.roleMatrix));
       } catch (e) {}
@@ -1776,7 +1785,8 @@
             .map(
               (it) => `<label class="p-2.5 border border-slate-200 rounded-xl bg-slate-50 flex justify-between items-center gap-2">
                 <span class="font-medium text-slate-700">${it.label}</span>
-                <select id="chk_${it.key}" class="p-1 border border-slate-300 rounded-lg bg-white">
+                <select id="chk_${it.key}" class="p-1 border border-slate-300 rounded-lg bg-white" required>
+                  <option value="">-- Pilih --</option>
                   <option value="OK">Baik (✓)</option>
                   <option value="NOK">Tidak Baik (✕)</option>
                 </select>
@@ -1950,46 +1960,84 @@
       const fotoUrl = document.getElementById('inspPhotoData').value;
       const msgEl = document.getElementById('inspMsg');
 
+      const items = getChecklistItemsByCategory(kat);
+      const unfilled = [];
+      items.forEach((it) => {
+        const el = document.getElementById('chk_' + it.key);
+        const val = el ? el.value.trim() : '';
+        if (!val) {
+          unfilled.push(it.label);
+        } else {
+          checklist[it.key] = val;
+        }
+      });
+
+      if (unfilled.length > 0) {
+        msgEl.textContent = `Harap isi semua indikator terlebih dahulu! (${unfilled.length} indikator belum dipilih)`;
+        msgEl.className = 'text-sm font-semibold text-red-600';
+        return;
+      }
+
       if (!fotoUrl) {
         msgEl.textContent = 'Foto kondisi wajib diambil langsung menggunakan kamera sebelum menyimpan!';
         msgEl.className = 'text-sm font-semibold text-red-600';
         return;
       }
 
-      const items = getChecklistItemsByCategory(kat);
-      items.forEach((it) => {
-        const el = document.getElementById('chk_' + it.key);
-        if (el) checklist[it.key] = el.value;
-      });
-
       const statusAkhir = Object.values(checklist).includes('NOK') ? 'Perlu Tindakan' : 'Siap Pakai';
       const inspektor = document.getElementById('inspName').value || 'Inspektor';
       const catatan = document.getElementById('inspNote').value || 'Inspeksi selesai.';
 
+      msgEl.textContent = 'Menyimpan ke server Google Sheets...';
+      msgEl.className = 'text-sm font-semibold text-slate-600';
+
       const sendToGas = async () => {
-        if (asset) asset.status = statusAkhir;
-        state.inspections = state.inspections.filter((i) => !(Number(i.assetId) === assetId && Number(i.bulan) === 12 && Number(i.tahun) === 2026));
-        state.inspections.push({
-          assetId, bulan: 12, tahun: 2026,
-          tglInspeksi: new Date().toLocaleString('id-ID'),
-          inspektor, statusAkhir, catatan, fotoUrl,
-          checklistJson: JSON.stringify(checklist)
-        });
-        renderAll();
         try {
-          await fetch(GAS_API_URL, {
+          const res = await fetch(GAS_API_URL, {
             method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
               action: 'saveInspection', qrType: '60x30',
               assetId, kodeAset: asset?.kodeAset || '', lokasiKode,
               inspektor, checklist, fotoUrl, statusAkhir, catatan
             })
           });
-          msgEl.textContent = `Tersimpan ke GAS! Status ${asset?.kodeAset}: ${statusAkhir}`;
-          msgEl.className = 'text-sm font-semibold text-emerald-600';
+          const result = await res.json();
+          if (result && result.status === 'ok') {
+            if (asset) asset.status = statusAkhir;
+            const now = new Date();
+            state.inspections = state.inspections.filter((i) => !(Number(i.assetId) === assetId && Number(i.bulan) === (now.getMonth() + 1) && Number(i.tahun) === now.getFullYear()));
+            state.inspections.push({
+              id: result.id || Date.now(),
+              assetId,
+              bulan: now.getMonth() + 1,
+              tahun: now.getFullYear(),
+              tglInspeksi: now.toLocaleString('id-ID'),
+              inspektor,
+              statusAkhir,
+              catatan,
+              fotoUrl: result.fotoUrl || fotoUrl,
+              checklistJson: JSON.stringify(checklist)
+            });
+            try {
+              localStorage.setItem('fireguard_cache_data', JSON.stringify({
+                locations: state.locations,
+                assets: state.assets,
+                users: state.users,
+                inspections: state.inspections,
+                licenses: state.licenses
+              }));
+            } catch (e) {}
+            renderAll();
+            msgEl.textContent = `Berhasil tersimpan ke Google Sheets! Status ${asset?.kodeAset}: ${statusAkhir}`;
+            msgEl.className = 'text-sm font-semibold text-emerald-600';
+          } else {
+            msgEl.textContent = `Gagal menyimpan ke GAS: ${result?.message || 'Respons server tidak valid.'}`;
+            msgEl.className = 'text-sm font-semibold text-red-600';
+          }
         } catch (err) {
-          msgEl.textContent = `Tersimpan lokal (mode offline). Status ${asset?.kodeAset}: ${statusAkhir}`;
-          msgEl.className = 'text-sm font-semibold text-amber-600';
+          msgEl.textContent = `Gagal terhubung ke server GAS (${err.message || 'Offline'}). Data belum tersimpan di Spreadsheet.`;
+          msgEl.className = 'text-sm font-semibold text-red-600';
         }
       };
 
