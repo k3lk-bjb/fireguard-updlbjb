@@ -28,14 +28,31 @@
         width: 100% !important;
         max-width: 100% !important;
         table-layout: auto !important;
-        font-size: 9px !important;
+        font-size: 8px !important;
+        line-height: 1.2 !important;
         word-break: break-word !important;
       }
-      #lapTable th, #lapTable td,
-      #usageMatrixTable th, #usageMatrixTable td {
-        padding: 3px 4px !important;
+      #lapTable th, #lapTable td {
+        padding: 2.5px 3px !important;
       }
-      @page { size: A4 landscape; margin: 8mm; }
+      #usageMatrixTable th, #usageMatrixTable td {
+        padding: 2px 2.5px !important;
+        font-size: 7.5px !important;
+      }
+      #lapTitle {
+        font-size: 13px !important;
+      }
+      #lapSubtitle, #useLapSubtitle {
+        font-size: 9px !important;
+      }
+      #lapResume, #usageMatrixResume {
+        font-size: 8.5px !important;
+      }
+      #lapSignBlock, #usagePrintArea > div:last-child {
+        font-size: 8.5px !important;
+        margin-top: 16px !important;
+      }
+      @page { size: A4 portrait; margin: 8mm; }
       .print-break-inside { break-inside: avoid; }
     }
   </style>
@@ -2698,7 +2715,30 @@
         registerGroup(l.gedung, l.jenis, l.beratSatuan);
       });
 
-      const groups = Array.from(groupMap.values());
+      const LOKASI_ORDER = [
+        'pos satpam',
+        'gedung utama',
+        'laboratorium praktek',
+        'gudang',
+        'mess kalimantan',
+        'borneo mess',
+        'borneo lab'
+      ];
+      const getLokasiRank = (gedungName) => {
+        const g = String(gedungName || '').trim().toLowerCase();
+        const idx = LOKASI_ORDER.findIndex((item) => g === item || g.includes(item));
+        return idx === -1 ? LOKASI_ORDER.length : idx;
+      };
+
+      const groups = Array.from(groupMap.values()).sort((a, b) => {
+        const rankDiff = getLokasiRank(a.gedung) - getLokasiRank(b.gedung);
+        if (rankDiff !== 0) return rankDiff;
+        const gedungCmp = String(a.gedung).localeCompare(String(b.gedung), 'id', { sensitivity: 'base' });
+        if (gedungCmp !== 0) return gedungCmp;
+        const jenisCmp = String(a.jenis).localeCompare(String(b.jenis), 'id', { sensitivity: 'base' });
+        if (jenisCmp !== 0) return jenisCmp;
+        return (Number(a.berat) || 0) - (Number(b.berat) || 0);
+      });
       if (!groups.length) {
         matrixTable.innerHTML = '<tbody><tr><td class="p-4 text-center text-slate-400">Belum ada data APAR/APAB.</td></tr></tbody>';
         if (resumeEl) resumeEl.innerHTML = '';
@@ -2772,7 +2812,18 @@
 
     function printUsageReport() {
       renderUsageSection();
+      const styleId = 'dynamicPrintPageStyle';
+      let styleEl = document.getElementById(styleId);
+      if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
+      }
+      styleEl.textContent = '@media print { @page { size: A4 landscape; margin: 6mm; } }';
       window.print();
+      setTimeout(() => {
+        styleEl.textContent = '';
+      }, 1000);
     }
 
     function renderGpsMap(selectedId) {
