@@ -718,6 +718,10 @@
       </div>
       <form onsubmit="saveEditAsset(event)" class="p-6 grid grid-cols-2 gap-3 text-xs">
         <input type="hidden" id="editAssetId" />
+        <div class="col-span-2">
+          <label class="font-semibold text-slate-600 block mb-1">Titik Lokasi Penempatan (Kosongkan jika Nonaktif / Cadangan)</label>
+          <select id="editAssetLoc" class="w-full p-2 border border-slate-300 rounded-lg bg-white"></select>
+        </div>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Kode Aset</label>
           <input id="editAssetKode" class="w-full p-2 border border-slate-300 rounded-lg bg-slate-100 font-mono font-bold" readonly />
@@ -730,6 +734,7 @@
             <option>Perlu Tindakan</option>
             <option>Perlu Refill</option>
             <option>Perlu Perbaikan</option>
+            <option>Nonaktif (Digunakan)</option>
             <option>Tidak Layak (Afkir)</option>
           </select>
         </div>
@@ -1915,6 +1920,15 @@
       const a = state.assets.find((x) => Number(x.id) === Number(id));
       if (!a) return;
       document.getElementById('editAssetId').value = a.id;
+      const locSel = document.getElementById('editAssetLoc');
+      if (locSel) {
+        locSel.innerHTML =
+          '<option value="">-- Tidak Terpasang / Gudang Cadangan --</option>' +
+          state.locations
+            .map((l) => `<option value="${l.id}">${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})</option>`)
+            .join('');
+        locSel.value = a.lokasiId ? String(a.lokasiId) : '';
+      }
       document.getElementById('editAssetKode').value = a.kodeAset;
       document.getElementById('editAssetStatus').value = a.status;
       document.getElementById('editAssetJenis').value = a.subJenis;
@@ -1932,75 +1946,37 @@
       document.getElementById('editAssetModal').classList.remove('flex');
     }
 
-    function saveEditAsset(e) {
+    async function saveEditAsset(e) {
       e.preventDefault();
       const id = Number(document.getElementById('editAssetId').value);
+      const locVal = document.getElementById('editAssetLoc')?.value || '';
+      const newStatus = document.getElementById('editAssetStatus').value;
+      const payload = {
+        action: 'updateAsset',
+        id,
+        lokasiId: locVal ? Number(locVal) : null,
+        status: newStatus,
+        cadangan: newStatus === 'Cadangan Siap',
+        subJenis: document.getElementById('editAssetJenis').value.trim(),
+        spesifikasi: document.getElementById('editAssetKap').value.trim(),
+        kelas: document.getElementById('editAssetKelas').value.trim() || '-',
+        merk: document.getElementById('editAssetMerk').value.trim() || '-',
+        tahun: Number(document.getElementById('editAssetTahun').value),
+        expired: document.getElementById('editAssetExpired').value || '-'
+      };
       state.assets = state.assets.map((a) =>
-        Number(a.id) === id
-          ? {
-              ...a,
-              status: document.getElementById('editAssetStatus').value,
-              subJenis: document.getElementById('editAssetJenis').value.trim(),
-              spesifikasi: document.getElementById('editAssetKap').value.trim(),
-              kelas: document.getElementById('editAssetKelas').value.trim() || '-',
-              merk: document.getElementById('editAssetMerk').value.trim() || '-',
-              tahun: Number(document.getElementById('editAssetTahun').value),
-              expired: document.getElementById('editAssetExpired').value || '-'
-            }
-          : a
+        Number(a.id) === id ? { ...a, ...payload } : a
       );
       closeEditAssetModal();
       renderAll();
-    }
-
-    function openManageAssetModal(id) {
-      const a = state.assets.find((x) => Number(x.id) === Number(id));
-      if (!a) return;
-      document.getElementById('manageAssetId').value = a.id;
-      document.getElementById('manageAssetLabel').textContent = `${a.kodeAset} (${a.subJenis} / ${getAssetKapasitas(a)} — ${a.status})`;
-      document.getElementById('manageActionSelect').value = 'REFILL';
-      document.getElementById('manageNewExpired').value = '';
-      document.getElementById('manageRepairReason').value = '';
-      document.getElementById('manageActionError').classList.add('hidden');
-      onManageActionChange();
-      document.getElementById('manageAssetModal').classList.remove('hidden');
-      document.getElementById('manageAssetModal').classList.add('flex');
-    }
-
-    function onManageActionChange() {
-      const act = document.getElementById('manageActionSelect').value;
-      const assetId = Number(document.getElementById('manageAssetId').value);
-      const asset = state.assets.find((a) => Number(a.id) === assetId);
-
-      document.getElementById('manageRefillGroup').classList.toggle('hidden', act !== 'REFILL');
-      document.getElementById('manageRepairGroup').classList.toggle('hidden', act !== 'REPAIR');
-      document.getElementById('manageReplaceGroup').classList.toggle('hidden', act !== 'REPLACE');
-      document.getElementById('manageRetiredGroup').classList.toggle('hidden', act !== 'RETIRED');
-      document.getElementById('manageActionError').classList.add('hidden');
-
-      if (act === 'REPLACE' && asset) {
-        const sel = document.getElementById('manageBackupSelect');
-        const hint = document.getElementById('manageBackupHint');
-        const targetJenis = String(asset.subJenis || '').trim().toLowerCase();
-        const targetKap = String(getAssetKapasitas(asset)).trim().toLowerCase();
-
-        const matchingBackups = state.assets.filter((b) =>
-          Boolean(b.cadangan) &&
-          Number(b.id) !== Number(asset.id) &&
-          (b.status === 'Cadangan Siap' || b.status === 'Siap Pakai') &&
-          String(b.subJenis || '').trim().toLowerCase() === targetJenis &&
-          String(getAssetKapasitas(b)).trim().toLowerCase() === targetKap
-        );
-
-        if (matchingBackups.length) {
-          sel.innerHTML = matchingBackups.map((b) =>
-            `<option value="${b.id}">${b.kodeAset} — ${b.subJenis} / ${getAssetKapasitas(b)} (${b.status})</option>`
-          ).join('');
-          hint.textContent = `Ditemukan ${matchingBackups.length} unit cadangan yang cocok.`;
-        } else {
-          sel.innerHTML = '<option value="">Tidak ada unit cadangan dengan jenis & kapasitas yang sama</option>';
-          hint.textContent = `Dibutuhkan unit cadangan siap pakai dengan jenis "${asset.subJenis}" dan kapasitas "${getAssetKapasitas(asset)}".`;
-        }
+      try {
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Offline/CORS saat updateAsset:', err);
       }
     }
 
