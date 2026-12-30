@@ -558,21 +558,6 @@
               <p id="ttdNama" class="font-bold underline">Fulan</p>
             </div>
           </div>
-          <div id="lapSignBlockDual" class="hidden mt-8 flex justify-between items-start text-xs text-slate-900 px-4">
-            <div class="text-center w-64">
-              <p>Diketahui,</p>
-              <p class="font-bold mt-0.5">MANAGER</p>
-              <div class="h-14"></div>
-              <p class="font-bold underline">SATRIA INDRAPRASTA</p>
-            </div>
-            <div class="text-center w-64">
-              <p id="ttdDualLokasiTgl">Banjarbaru, -</p>
-              <p class="mt-0.5">Dibuat Oleh,</p>
-              <p id="ttdDualJabatan" class="font-semibold text-slate-700">TL K3L dan Keamanan</p>
-              <div class="h-14"></div>
-              <p id="ttdDualNama" class="font-bold underline">ALIF IQBAL ROSYIDI</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -783,26 +768,22 @@
           </select>
         </div>
 
-        <!-- Field Kondisional: Refill -> Tanggal Expired Baru -->
         <div id="manageRefillGroup" class="space-y-1">
           <label class="font-semibold text-slate-600 block">Tanggal Masa Expired Baru</label>
           <input id="manageNewExpired" type="date" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white" />
         </div>
 
-        <!-- Field Kondisional: Perbaikan -> Reasoning -->
         <div id="manageRepairGroup" class="hidden space-y-1">
           <label class="font-semibold text-slate-600 block">Alasan / Detail Perbaikan</label>
           <textarea id="manageRepairReason" rows="3" placeholder="Jelaskan perbaikan yang telah dilakukan..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-white"></textarea>
         </div>
 
-        <!-- Field Kondisional: Replace -> Pilih Unit Cadangan Spesifikasi Sama -->
         <div id="manageReplaceGroup" class="hidden space-y-1">
           <label class="font-semibold text-slate-600 block">Pilih Unit Cadangan (Jenis &amp; Kapasitas Sama)</label>
           <select id="manageBackupSelect" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white"></select>
           <p id="manageBackupHint" class="text-[11px] text-slate-500"></p>
         </div>
 
-        <!-- Info Kondisional: Afkir -->
         <div id="manageRetiredGroup" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 font-medium">
           Aset akan dinonaktifkan/diafkirkan secara permanen, tidak dapat digunakan kembali, dan akan diberi tanda AFKIR pada hasil scan QR manual.
         </div>
@@ -938,6 +919,38 @@
         <button type="button" onclick="closeAddLisensiModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
       </div>
       <form onsubmit="saveNewLisensi(event)" class="p-6 space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">NIP</label>
+          <input id="newLisNip" type="text" placeholder="198805122012011001" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Nama Lengkap</label>
+          <input id="newLisNama" type="text" placeholder="Nama pegawai" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Jabatan</label>
+          <input id="newLisJabatan" type="text" placeholder="Team Leader K3L & Kam" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Skema Sertifikasi</label>
+          <input id="newLisSkema" type="text" placeholder="Ahli K3 Kebakaran Kelas A" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Masa Berlaku</label>
+          <input id="newLisExpired" type="date" class="w-full p-2 border border-slate-300 rounded-lg" required />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Upload Dokumen Lisensi (PDF / Gambar)</label>
+          <input id="newLisFile" type="file" accept=".pdf,image/*" class="w-full p-1.5 border border-slate-300 rounded-lg bg-slate-50" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddLisensiModal()" class="px-4 py-2 rounded-lg border border-slate-300 font-semibold">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700">Simpan Lisensi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL CATAT PENGGUNAAN APAR / APAB -->
   <div id="addUsageModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
@@ -995,6 +1008,31 @@
     </div>
   </div>
 
+  <!-- MODAL TUKAR / PASANG UNIT CADANGAN -->
+  <div id="swapAssetModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-slate-900 text-white flex justify-between items-center">
+        <h3 class="font-bold">Pasangkan Unit Cadangan</h3>
+        <button onclick="closeSwapAssetModal()" class="text-slate-300 hover:text-white font-bold">✕</button>
+      </div>
+      <form onsubmit="confirmSwapAsset(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="swapBackupId" />
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
+          <p class="text-slate-500">Unit Cadangan yang Akan Dipasang:</p>
+          <p id="swapBackupLabel" class="font-mono font-bold text-sm text-blue-900 mt-0.5"></p>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-700 block mb-1">Pilih Unit Terpasang yang Diganti (Gangguan / Tidak Layak):</label>
+          <select id="swapTargetSelect" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white" required></select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSwapAssetModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Tukar &amp; Pasangkan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL EDIT USER -->
   <div id="editUserModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
@@ -1033,6 +1071,7 @@
   <script>
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyzDZDuLCkHlbmgW_hgI5C7QT0f-c3YVTBHfuE79jiU757-3IOtXiskuEhCJoY05UiT/exec";
     const BULAN_MAP = { 1: 'Januari', 2: 'Februari', 3: 'Maret', 4: 'April', 5: 'Mei', 6: 'Juni', 7: 'Juli', 8: 'Agustus', 9: 'September', 10: 'Oktober', 11: 'November', 12: 'Desember' };
+    const BULAN_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
     const FALLBACK_LOCATIONS = [
       { id: 1, kodeTitik: 'LOC-SRV-001', gedung: 'Gedung Utama', lantai: 'Lt. 2', detail: 'Depan Ruang Server', status: 'Aktif', lat: -3.4421, lng: 114.8312, ket: 'Gantung Dinding' },
@@ -1128,6 +1167,9 @@
 
     let html5QrCodeInstance = null;
     let photoCameraStream = null;
+    let gpsLeafletMap = null;
+    let gpsMarkersLayer = null;
+    let gpsMarkersById = {};
 
     function toggleSidebar() {
       state.sidebarCollapsed = !state.sidebarCollapsed;
@@ -2593,9 +2635,145 @@
       renderPengaturan();
     }
 
-    let gpsLeafletMap = null;
-    let gpsMarkersLayer = null;
-    let gpsMarkersById = {};
+    function renderUsageSection() {
+      const logTbody = document.getElementById('usageLogTableBody');
+      const matrixTable = document.getElementById('usageMatrixTable');
+      const resumeEl = document.getElementById('usageMatrixResume');
+      const thn = Number(document.getElementById('useLapTahun')?.value || 2026);
+      const lok = document.getElementById('useLapLokasi')?.value || 'Banjarbaru';
+      const tgl = document.getElementById('useLapTgl')?.value || '-';
+      const mgrNama = document.getElementById('useLapMgrNama')?.value || 'SATRIA INDRAPRASTA';
+      const mgrJab = document.getElementById('useLapMgrJab')?.value || 'MANAGER';
+      const ttdNama = document.getElementById('useLapTtdNama')?.value || 'ALIF IQBAL ROSYIDI';
+      const ttdJab = document.getElementById('useLapTtdJab')?.value || 'TL K3L dan Keamanan';
+
+      const subEl = document.getElementById('useLapSubtitle');
+      if (subEl) subEl.textContent = `PERIODE TAHUN ${thn}`;
+      const pMgrJab = document.getElementById('usePrintMgrJab');
+      const pMgrNama = document.getElementById('usePrintMgrNama');
+      const pLokTgl = document.getElementById('usePrintLokasiTgl');
+      const pTtdJab = document.getElementById('usePrintTtdJab');
+      const pTtdNama = document.getElementById('usePrintTtdNama');
+      if (pMgrJab) pMgrJab.textContent = mgrJab;
+      if (pMgrNama) pMgrNama.textContent = mgrNama;
+      if (pLokTgl) pLokTgl.textContent = `${lok}, ${tgl}`;
+      if (pTtdJab) pTtdJab.textContent = ttdJab;
+      if (pTtdNama) pTtdNama.textContent = ttdNama;
+
+      if (logTbody) {
+        logTbody.innerHTML = state.aparUsageLogs.map((l) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono font-bold">${l.kodeAset}</td>
+            <td class="p-3">${l.gedung || '-'}</td>
+            <td class="p-3">${BULAN_SHORT[(Number(l.bulan) || 1) - 1] || l.bulan} ${l.tahun}</td>
+            <td class="p-3">${l.keperluan || '-'}</td>
+            <td class="p-3 text-center">${l.penyimpananKg ?? 0}</td>
+            <td class="p-3 text-center font-bold text-amber-700">${l.penggunaanKg ?? 0}</td>
+            <td class="p-3">${l.catatan || '-'}</td>
+            <td class="p-3 text-right"><button type="button" onclick="deleteAparUsage(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
+          </tr>
+        `).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada pencatatan penggunaan APAR/APAB.</td></tr>';
+      }
+
+      if (!matrixTable) return;
+
+      const groupMap = new Map();
+      const registerGroup = (gedung, jenis, berat) => {
+        const g = (gedung || 'Lainnya').trim();
+        const j = (jenis || 'POWDER').toUpperCase().trim();
+        const b = Number(berat) || 0;
+        const key = `${g}|${j}|${b}`;
+        if (!groupMap.has(key)) groupMap.set(key, { gedung: g, jenis: j, berat: b, jumlah: 0 });
+        return groupMap.get(key);
+      };
+
+      state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori)).forEach((a) => {
+        const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+        const grp = registerGroup(loc?.gedung || 'Gudang Cadangan', a.subJenis, parseWeightKg(getAssetKapasitas(a)));
+        grp.jumlah += 1;
+      });
+
+      const logsYear = state.aparUsageLogs.filter((l) => Number(l.tahun) === thn);
+      logsYear.forEach((l) => {
+        registerGroup(l.gedung, l.jenis, l.beratSatuan);
+      });
+
+      const groups = Array.from(groupMap.values());
+      if (!groups.length) {
+        matrixTable.innerHTML = '<tbody><tr><td class="p-4 text-center text-slate-400">Belum ada data APAR/APAB.</td></tr></tbody>';
+        if (resumeEl) resumeEl.innerHTML = '';
+        return;
+      }
+
+      const headerRows = `
+        <thead class="bg-slate-100">
+          <tr>
+            <th colspan="2" class="border border-slate-800 p-1.5 text-left">LOKASI</th>
+            ${groups.map((g) => `<th class="border border-slate-800 p-1 text-center">${g.gedung}</th>`).join('')}
+            <th rowspan="4" class="border border-slate-800 p-1.5 text-center align-middle">TOTAL</th>
+          </tr>
+          <tr>
+            <th colspan="2" class="border border-slate-800 p-1.5 text-left">JENIS</th>
+            ${groups.map((g) => `<th class="border border-slate-800 p-1 text-center">${g.jenis}</th>`).join('')}
+          </tr>
+          <tr>
+            <th colspan="2" class="border border-slate-800 p-1.5 text-left">BERAT (KG)</th>
+            ${groups.map((g) => `<th class="border border-slate-800 p-1 text-center">${g.berat}</th>`).join('')}
+          </tr>
+          <tr>
+            <th colspan="2" class="border border-slate-800 p-1.5 text-left">JUMLAH</th>
+            ${groups.map((g) => `<th class="border border-slate-800 p-1 text-center">${g.jumlah}</th>`).join('')}
+          </tr>
+        </thead>
+      `;
+
+      let grandSimpan = 0;
+      let grandPakai = 0;
+      const bodyRows = BULAN_SHORT.map((bName, idx) => {
+        const bNum = idx + 1;
+        let rowSimpanTotal = 0;
+        let rowPakaiTotal = 0;
+        const simpanCells = groups.map((g) => {
+          const val = logsYear
+            .filter((l) => Number(l.bulan) === bNum && l.gedung === g.gedung && l.jenis === g.jenis && Number(l.beratSatuan) === g.berat)
+            .reduce((s, l) => s + (Number(l.penyimpananKg) || 0), 0);
+          rowSimpanTotal += val;
+          return `<td class="border border-slate-800 p-1 text-center">${val}</td>`;
+        }).join('');
+        const pakaiCells = groups.map((g) => {
+          const val = logsYear
+            .filter((l) => Number(l.bulan) === bNum && l.gedung === g.gedung && l.jenis === g.jenis && Number(l.beratSatuan) === g.berat)
+            .reduce((s, l) => s + (Number(l.penggunaanKg) || 0), 0);
+          rowPakaiTotal += val;
+          return `<td class="border border-slate-800 p-1 text-center ${val > 0 ? 'font-bold text-amber-700 bg-amber-50' : ''}">${val}</td>`;
+        }).join('');
+        grandSimpan += rowSimpanTotal;
+        grandPakai += rowPakaiTotal;
+        return `
+          <tr>
+            <td rowspan="2" class="border border-slate-800 p-1 text-center font-bold bg-slate-50">${bName}</td>
+            <td class="border border-slate-800 p-1 whitespace-nowrap">Penyimpanan (Kg)</td>
+            ${simpanCells}
+            <td class="border border-slate-800 p-1 text-center font-semibold">${rowSimpanTotal}</td>
+          </tr>
+          <tr>
+            <td class="border border-slate-800 p-1 whitespace-nowrap">Penggunaan (Kg)</td>
+            ${pakaiCells}
+            <td class="border border-slate-800 p-1 text-center font-bold">${rowPakaiTotal}</td>
+          </tr>
+        `;
+      }).join('');
+
+      matrixTable.innerHTML = headerRows + `<tbody>${bodyRows}</tbody>`;
+      if (resumeEl) {
+        resumeEl.innerHTML = `<strong>Total Tahun ${thn}:</strong> Penyimpanan: <strong>${grandSimpan} Kg</strong> | Penggunaan: <strong class="text-amber-700">${grandPakai} Kg</strong>`;
+      }
+    }
+
+    function printUsageReport() {
+      renderUsageSection();
+      window.print();
+    }
 
     function renderGpsMap(selectedId) {
       const mapCanvas = document.getElementById('gpsMapCanvas');
@@ -2771,11 +2949,17 @@
       const modal = document.getElementById('addUsageModal');
       const sel = document.getElementById('usageAssetSelect');
       if (!modal || !sel) return;
-      const aparUnits = state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori));
-      sel.innerHTML = aparUnits.map((a) => {
-        const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
-        return `<option value="${a.id}">${a.kodeAset} — ${loc?.gedung || 'Gudang'} | ${a.subJenis} ${getAssetKapasitas(a)}</option>`;
-      }).join('');
+      const aparUnits = state.assets.filter((a) =>
+        ['APAR', 'APAB'].includes(a.kategori) &&
+        !String(a.status || '').toLowerCase().includes('nonaktif') &&
+        !String(a.status || '').toLowerCase().includes('afkir')
+      );
+      sel.innerHTML = aparUnits.length
+        ? aparUnits.map((a) => {
+            const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+            return `<option value="${a.id}">${a.kodeAset} — ${loc ? loc.kodeTitik + ' (' + (loc.gedung || '-') + ')' : 'Gudang'} | ${a.subJenis} ${getAssetKapasitas(a)}</option>`;
+          }).join('')
+        : '<option value="">Tidak ada APAR/APAB aktif yang tersedia</option>';
       const now = new Date();
       document.getElementById('usageBulan').value = String(now.getMonth() + 1);
       document.getElementById('usageTahun').value = String(now.getFullYear());
@@ -2793,12 +2977,14 @@
       modal.classList.remove('flex');
     }
 
-    function saveAparUsage(e) {
+    async function saveAparUsage(e) {
       e.preventDefault();
       const assetId = Number(document.getElementById('usageAssetSelect').value);
+      if (!assetId) return;
       const asset = state.assets.find((a) => Number(a.id) === assetId);
       const loc = state.locations.find((l) => Number(l.id) === Number(asset?.lokasiId));
       const log = {
+        action: 'addAparUsage',
         id: Date.now(),
         assetId,
         kodeAset: asset?.kodeAset || '-',
@@ -2810,146 +2996,48 @@
         keperluan: document.getElementById('usageKeperluan').value,
         penyimpananKg: Number(document.getElementById('usagePenyimpanan').value) || 0,
         penggunaanKg: Number(document.getElementById('usageBerat').value) || 0,
-        catatan: document.getElementById('usageNote').value.trim()
+        catatan: document.getElementById('usageNote').value.trim(),
+        tglCatat: new Date().toLocaleString('id-ID')
       };
+
+      if (asset) {
+        asset.status = 'Nonaktif (Digunakan)';
+        asset.lokasiId = null;
+        asset.cadangan = false;
+      }
+
       state.aparUsageLogs.push(log);
       try {
         localStorage.setItem('fireguard_apar_usage', JSON.stringify(state.aparUsageLogs));
       } catch (err) {}
       closeAddUsageModal();
-      renderUsageSection();
+      renderAll();
+
+      try {
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(log)
+        });
+      } catch (err) {
+        console.warn('Offline/CORS saat addAparUsage:', err);
+      }
     }
 
-    function deleteAparUsage(id) {
+    async function deleteAparUsage(id) {
       state.aparUsageLogs = state.aparUsageLogs.filter((l) => Number(l.id) !== Number(id));
       try {
         localStorage.setItem('fireguard_apar_usage', JSON.stringify(state.aparUsageLogs));
       } catch (err) {}
       renderUsageSection();
-    }
-
-    function printUsageReport() {
-      const styleId = 'dynamicPrintPageStyle';
-      let styleEl = document.getElementById(styleId);
-      if (!styleEl) {
-        styleEl = document.createElement('style');
-        styleEl.id = styleId;
-        document.head.appendChild(styleEl);
-      }
-      styleEl.textContent = '@media print { @page { size: A4 landscape; margin: 8mm; } }';
-      window.print();
-      setTimeout(() => { styleEl.textContent = ''; }, 1000);
-    }
-
-    function renderUsageSection() {
-      const logBody = document.getElementById('usageLogTableBody');
-      const matrixTbl = document.getElementById('usageMatrixTable');
-      const resumeEl = document.getElementById('usageMatrixResume');
-      if (!logBody || !matrixTbl) return;
-
-      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      const thn = Number(document.getElementById('useLapTahun')?.value || 2026);
-      const lokasi = document.getElementById('useLapLokasi')?.value || 'Banjarbaru';
-      const tgl = document.getElementById('useLapTgl')?.value || '-';
-      const mgrNama = document.getElementById('useLapMgrNama')?.value || 'SATRIA INDRAPRASTA';
-      const mgrJab = document.getElementById('useLapMgrJab')?.value || 'MANAGER';
-      const ttdNama = document.getElementById('useLapTtdNama')?.value || 'ALIF IQBAL ROSYIDI';
-      const ttdJab = document.getElementById('useLapTtdJab')?.value || 'TL K3L dan Keamanan';
-
-      document.getElementById('useLapSubtitle').textContent = `PERIODE TAHUN ${thn}`;
-      document.getElementById('usePrintMgrJab').textContent = mgrJab;
-      document.getElementById('usePrintMgrNama').textContent = mgrNama;
-      document.getElementById('usePrintLokasiTgl').textContent = `${lokasi}, ${tgl}`;
-      document.getElementById('usePrintTtdJab').textContent = ttdJab;
-      document.getElementById('usePrintTtdNama').textContent = ttdNama;
-
-      logBody.innerHTML = state.aparUsageLogs.map((l) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono font-bold">${l.kodeAset || '-'}</td>
-          <td class="p-3">${l.gedung || '-'}</td>
-          <td class="p-3">${months[(l.bulan || 1) - 1] || l.bulan} ${l.tahun}</td>
-          <td class="p-3">${l.keperluan || '-'}</td>
-          <td class="p-3 text-center">${l.penyimpananKg || 0}</td>
-          <td class="p-3 text-center font-bold text-red-700">${l.penggunaanKg || 0}</td>
-          <td class="p-3">${l.catatan || '-'}</td>
-          <td class="p-3 text-right"><button type="button" onclick="deleteAparUsage(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button></td>
-        </tr>
-      `).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada catatan penggunaan APAR/APAB.</td></tr>';
-
-      const aparUnits = state.assets.filter((a) => ['APAR', 'APAB'].includes(a.kategori));
-      const colMap = new Map();
-      aparUnits.forEach((a) => {
-        const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
-        const gedung = loc?.gedung || 'Gudang Cadangan';
-        const jenis = String(a.subJenis || 'POWDER').toUpperCase();
-        const berat = parseWeightKg(getAssetKapasitas(a));
-        const key = `${gedung}|${jenis}|${berat}`;
-        if (!colMap.has(key)) colMap.set(key, { key, gedung, jenis, berat, jumlah: 0 });
-        colMap.get(key).jumlah += 1;
-      });
-      const cols = Array.from(colMap.values());
-
-      const thead = `
-        <thead class="bg-slate-100 text-[10px]">
-          <tr>
-            <th colspan="2" class="border border-slate-800 p-1.5 text-left">LOKASI</th>
-            ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.gedung}</th>`).join('')}
-            <th rowspan="4" class="border border-slate-800 p-1.5 text-center font-black">TOTAL</th>
-          </tr>
-          <tr>
-            <th colspan="2" class="border border-slate-800 p-1.5 text-left">JENIS</th>
-            ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.jenis}</th>`).join('')}
-          </tr>
-          <tr>
-            <th colspan="2" class="border border-slate-800 p-1.5 text-left">BERAT (KG)</th>
-            ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.berat}</th>`).join('')}
-          </tr>
-          <tr>
-            <th colspan="2" class="border border-slate-800 p-1.5 text-left">JUMLAH</th>
-            ${cols.map((c) => `<th class="border border-slate-800 p-1.5 text-center">${c.jumlah}</th>`).join('')}
-          </tr>
-        </thead>`;
-
-      const logsYear = state.aparUsageLogs.filter((l) => Number(l.tahun) === thn);
-      let grandSimpan = 0, grandPakai = 0;
-
-      const tbody = months.map((mLabel, mIdx) => {
-        const mNum = mIdx + 1;
-        let rowSimpanTotal = 0;
-        let rowPakaiTotal = 0;
-        const simpanCells = cols.map((c) => {
-          const val = logsYear
-            .filter((l) => l.bulan === mNum && `${l.gedung}|${l.jenis}|${l.beratSatuan}` === c.key)
-            .reduce((s, l) => s + (Number(l.penyimpananKg) || 0), 0);
-          rowSimpanTotal += val;
-          return `<td class="border border-slate-800 p-1 text-center">${val}</td>`;
-        }).join('');
-        const pakaiCells = cols.map((c) => {
-          const val = logsYear
-            .filter((l) => l.bulan === mNum && `${l.gedung}|${l.jenis}|${l.beratSatuan}` === c.key)
-            .reduce((s, l) => s + (Number(l.penggunaanKg) || 0), 0);
-          rowPakaiTotal += val;
-          return `<td class="border border-slate-800 p-1 text-center">${val}</td>`;
-        }).join('');
-        grandSimpan += rowSimpanTotal;
-        grandPakai += rowPakaiTotal;
-        return `
-          <tr class="text-[10px]">
-            <td rowspan="2" class="border border-slate-800 p-1 font-bold text-center align-middle bg-slate-50">${mLabel}</td>
-            <td class="border border-slate-800 p-1 whitespace-nowrap">Penyimpanan (Kg)</td>
-            ${simpanCells}
-            <td class="border border-slate-800 p-1 text-center font-bold">${rowSimpanTotal}</td>
-          </tr>
-          <tr class="text-[10px]">
-            <td class="border border-slate-800 p-1 whitespace-nowrap">Penggunaan (Kg)</td>
-            ${pakaiCells}
-            <td class="border border-slate-800 p-1 text-center font-bold">${rowPakaiTotal}</td>
-          </tr>`;
-      }).join('');
-
-      matrixTbl.innerHTML = `${thead}<tbody>${tbody}</tbody>`;
-      if (resumeEl) {
-        resumeEl.innerHTML = `<strong>Ringkasan Tahun ${thn}:</strong> Total Penyimpanan: <strong>${grandSimpan} Kg</strong> | Total Penggunaan: <strong class="text-red-700">${grandPakai} Kg</strong> | Total Log Tercatat: <strong>${logsYear.length}</strong>`;
+      try {
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'deleteAparUsage', id })
+        });
+      } catch (err) {
+        console.warn('Offline/CORS saat deleteAparUsage:', err);
       }
     }
 
@@ -3118,6 +3206,53 @@
       resumeEl.innerHTML = `<strong>Resume:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Expired: <strong class="text-red-700">${expiredCount}</strong> | Warning (H-30): <strong class="text-amber-600">${warningCount}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
     }
 
+    function switchPengaturanTab(tab) {
+      const isUser = tab === 'user';
+      document.getElementById('pengaturan-user').classList.toggle('hidden', !isUser);
+      document.getElementById('pengaturan-matrix').classList.toggle('hidden', isUser);
+      document.getElementById('tabBtnUser').className = isUser ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white' : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200';
+      document.getElementById('tabBtnMatrix').className = !isUser ? 'px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-white' : 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-600 border border-slate-200';
+    }
+
+    function openEditUser(id) {
+      const u = state.users.find((x) => Number(x.id) === Number(id));
+      if (!u) return;
+      document.getElementById('editUserId').value = u.id;
+      document.getElementById('editUserNama').value = u.nama;
+      document.getElementById('editUserEmail').value = u.email;
+      document.getElementById('editUserRole').value = u.role;
+      document.getElementById('editUserPass').value = '';
+      document.getElementById('editUserModal').classList.remove('hidden');
+      document.getElementById('editUserModal').classList.add('flex');
+    }
+
+    function closeEditUser() {
+      document.getElementById('editUserModal').classList.add('hidden');
+      document.getElementById('editUserModal').classList.remove('flex');
+    }
+
+    async function saveUserChanges(e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('editUserId').value);
+      const newPass = document.getElementById('editUserPass').value.trim();
+      const payload = {
+        action: 'updateUser',
+        id,
+        nama: document.getElementById('editUserNama').value.trim(),
+        email: document.getElementById('editUserEmail').value.trim(),
+        role: document.getElementById('editUserRole').value
+      };
+      if (newPass) payload.password = newPass;
+      state.users = state.users.map((u) => Number(u.id) === id ? { ...u, ...payload } : u);
+      closeEditUser();
+      renderPengaturan();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
+      } catch (err) {
+        console.warn('Offline/CORS saat updateUser:', err);
+      }
+    }
+
     function renderPengaturan() {
       document.getElementById('userTableBody').innerHTML = state.users.map((u) => `
         <tr class="hover:bg-slate-50">
@@ -3155,7 +3290,6 @@
       const params = new URLSearchParams(window.location.search);
       const isPublicScan = (params.get('scan') === 'titik' || params.get('scan') === 'aset') && params.get('kode');
 
-      // 1. Tampilkan cache lokal seketika jika tersedia (mempercepat load hasil scan QR)
       try {
         const cached = localStorage.getItem('fireguard_cache_data');
         if (cached) {
@@ -3173,7 +3307,6 @@
         }
       } catch (e) {}
 
-      // 2. Sinkronisasi data terbaru dari Google Apps Script
       try {
         const res = await fetch(GAS_API_URL + '?action=all');
         const data = await res.json();
@@ -3183,6 +3316,12 @@
           state.users = data.users || [];
           state.inspections = data.inspections || [];
           state.licenses = data.licenses || [...FALLBACK_LICENSES];
+          if (Array.isArray(data.usageLogs)) {
+            state.aparUsageLogs = data.usageLogs;
+            try {
+              localStorage.setItem('fireguard_apar_usage', JSON.stringify(state.aparUsageLogs));
+            } catch (e) {}
+          }
           try {
             localStorage.setItem('fireguard_cache_data', JSON.stringify({
               locations: state.locations,
