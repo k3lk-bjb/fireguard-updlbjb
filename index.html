@@ -1411,7 +1411,7 @@
       const locSel = document.getElementById('newAssetLoc');
       if (locSel) {
         locSel.innerHTML = state.locations
-          .map((l) => `<option value="${l.id}">${l.kodeTitik} — ${l.detail}</option>`)
+          .map((l) => `<option value="${l.id}">${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})</option>`)
           .join('');
       }
       const cb = document.getElementById('newAssetIsCadangan');
@@ -1982,7 +1982,7 @@
           <td class="p-3">${getLocDetail(l)}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${l.status}</span></td>
           <td class="p-3 font-mono">${l.lat}, ${l.lng}</td>
-          <td class="p-3">${l.ket || '-'}</td>
+          <td class="p-3">${getLocKet(l)}</td>
           <td class="p-3 text-right whitespace-nowrap space-x-2">
             <button onclick="openEditLocationModal(${l.id})" class="text-blue-600 font-semibold hover:underline">Edit</button>
             <button onclick="deleteLocation(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button>
@@ -2158,6 +2158,11 @@
       return l.detail || l.areaDetail || l.detailLokasi || l['Detail Lokasi'] || l.lokasi || '-';
     }
 
+    function getLocKet(l) {
+      if (!l) return '-';
+      return l.tipeDudukan || l.ket || l.keterangan || l['Keterangan'] || '-';
+    }
+
     function openEditLocationModal(id) {
       const l = state.locations.find((x) => Number(x.id) === Number(id));
       if (!l) return;
@@ -2169,7 +2174,7 @@
       document.getElementById('editLocDetail').value = getLocDetail(l) === '-' ? '' : getLocDetail(l);
       document.getElementById('editLocLat').value = l.lat ?? '';
       document.getElementById('editLocLng').value = l.lng ?? '';
-      document.getElementById('editLocKet').value = l.ket === '-' ? '' : (l.ket || '');
+      document.getElementById('editLocKet').value = getLocKet(l) === '-' ? '' : getLocKet(l);
       document.getElementById('editLocationModal').classList.remove('hidden');
       document.getElementById('editLocationModal').classList.add('flex');
     }
