@@ -261,60 +261,8 @@
               <tbody id="usageLogTableBody" class="divide-y"></tbody>
             </table>
           </div>
-
-          <!-- Panel Cetak Rekap Penggunaan APAR -->
-          <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs no-print">
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Tahun Rekap</label>
-              <select id="usageTahun" onchange="renderUsageSection()" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
-                <option value="2025">2025</option>
-                <option value="2026" selected>2026</option>
-                <option value="2027">2027</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Lokasi & Tgl Cetak</label>
-              <input id="usageLokasiCetak" oninput="renderUsageSection()" value="Banjarbaru" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
-              <input id="usageTglCetak" oninput="renderUsageSection()" class="w-full p-1.5 border border-slate-300 rounded-lg" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Penandatangan Kiri (Diketahui)</label>
-              <input id="usageTtdKiriNama" oninput="renderUsageSection()" value="SATRIA INDRAPRASTA" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
-              <input id="usageTtdKiriJabatan" oninput="renderUsageSection()" value="MANAGER" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
-            </div>
-            <div>
-              <label class="block font-semibold text-slate-500 mb-1">Penandatangan Kanan (Dibuat Oleh)</label>
-              <input id="usageTtdKananNama" oninput="renderUsageSection()" value="ALIF IQBAL ROSYIDI" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
-              <input id="usageTtdKananJabatan" oninput="renderUsageSection()" value="TL K3L dan Keamanan" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
-            </div>
-            <div class="flex items-end">
-              <button type="button" onclick="printUsageReport()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Cetak Rekap A4</button>
-            </div>
-          </div>
-
-          <!-- Preview Dokumen Rekap Monitoring APAR -->
-          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto print:border-none print:shadow-none print:p-0">
-            <div class="text-center mb-3">
-              <h3 class="text-sm font-black text-slate-900 uppercase">REKAP MONITORING APAR</h3>
-              <p class="text-xs font-bold text-slate-800">PT PLN (PERSERO) UPDL BANJARBARU</p>
-              <p id="usageReportPeriod" class="text-[11px] font-semibold text-slate-600">PERIODE DECEMBER 2026</p>
-            </div>
-            <table id="usageMatrixTable" class="w-full text-[10px] border-collapse border border-slate-800"></table>
-            <div class="mt-6 flex justify-between text-[11px] text-slate-900 px-4">
-              <div class="text-center w-56">
-                <p>Diketahui,</p>
-                <p id="usageTtdKiriJabOut" class="font-bold uppercase">MANAGER</p>
-                <div class="h-12"></div>
-                <p id="usageTtdKiriNamaOut" class="font-bold underline uppercase">SATRIA INDRAPRASTA</p>
-              </div>
-              <div class="text-center w-56">
-                <p id="usageLokasiTglOut">Banjarbaru, 30/12/2026</p>
-                <p>Dibuat Oleh,</p>
-                <p id="usageTtdKananJabOut" class="font-bold">TL K3L dan Keamanan</p>
-                <div class="h-12"></div>
-                <p id="usageTtdKananNamaOut" class="font-bold underline uppercase">ALIF IQBAL ROSYIDI</p>
-              </div>
-            </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 flex items-center justify-between no-print">
+            <span>Untuk mencetak <strong>Rekap Monitoring Penggunaan APAR</strong>, silakan buka menu <strong>Laporan → Laporan Penggunaan APAR</strong>.</span>
           </div>
         </div>
 
@@ -467,6 +415,16 @@
 
       <!-- 4. LAPORAN -->
       <section id="view-laporan" class="view-section hidden space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 no-print">
+          <h2 class="text-xl font-bold text-slate-900">Laporan</h2>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchLaporanTab('kondisi')" id="lapTabBtn-kondisi" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white">Laporan Kondisi</button>
+            <button onclick="switchLaporanTab('penggunaan')" id="lapTabBtn-penggunaan" class="px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">Laporan Penggunaan APAR</button>
+          </div>
+        </div>
+
+        <!-- Submenu: Laporan Kondisi -->
+        <div id="lapSub-kondisi" class="space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-xs no-print">
           <div>
             <label class="block font-semibold text-slate-500 mb-1">Kategori</label>
@@ -543,6 +501,65 @@
               <p id="ttdJabatan" class="font-semibold text-slate-700">Team Leader K3L & Kam</p>
               <div class="h-14"></div>
               <p id="ttdNama" class="font-bold underline">Fulan</p>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <!-- Submenu: Laporan Penggunaan APAR -->
+        <div id="lapSub-penggunaan" class="hidden space-y-4">
+          <!-- Panel Cetak Rekap Penggunaan APAR -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs no-print">
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Tahun Rekap</label>
+              <select id="usageTahun" onchange="renderUsageSection()" class="w-full p-2 border border-slate-300 rounded-xl bg-white">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Lokasi & Tgl Cetak</label>
+              <input id="usageLokasiCetak" oninput="renderUsageSection()" value="Banjarbaru" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
+              <input id="usageTglCetak" oninput="renderUsageSection()" class="w-full p-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Penandatangan Kiri (Diketahui)</label>
+              <input id="usageTtdKiriNama" oninput="renderUsageSection()" value="SATRIA INDRAPRASTA" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
+              <input id="usageTtdKiriJabatan" oninput="renderUsageSection()" value="MANAGER" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-500 mb-1">Penandatangan Kanan (Dibuat Oleh)</label>
+              <input id="usageTtdKananNama" oninput="renderUsageSection()" value="ALIF IQBAL ROSYIDI" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
+              <input id="usageTtdKananJabatan" oninput="renderUsageSection()" value="TL K3L dan Keamanan" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div class="flex items-end">
+              <button type="button" onclick="printUsageReport()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Cetak Rekap A4</button>
+            </div>
+          </div>
+
+          <!-- Preview Dokumen Rekap Monitoring APAR -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto print:border-none print:shadow-none print:p-0">
+            <div class="text-center mb-3">
+              <h3 class="text-sm font-black text-slate-900 uppercase">REKAP MONITORING APAR</h3>
+              <p class="text-xs font-bold text-slate-800">PT PLN (PERSERO) UPDL BANJARBARU</p>
+              <p id="usageReportPeriod" class="text-[11px] font-semibold text-slate-600">PERIODE DECEMBER 2026</p>
+            </div>
+            <table id="usageMatrixTable" class="w-full text-[10px] border-collapse border border-slate-800"></table>
+            <div class="mt-6 flex justify-between text-[11px] text-slate-900 px-4">
+              <div class="text-center w-56">
+                <p>Diketahui,</p>
+                <p id="usageTtdKiriJabOut" class="font-bold uppercase">MANAGER</p>
+                <div class="h-12"></div>
+                <p id="usageTtdKiriNamaOut" class="font-bold underline uppercase">SATRIA INDRAPRASTA</p>
+              </div>
+              <div class="text-center w-56">
+                <p id="usageLokasiTglOut">Banjarbaru, 30/12/2026</p>
+                <p>Dibuat Oleh,</p>
+                <p id="usageTtdKananJabOut" class="font-bold">TL K3L dan Keamanan</p>
+                <div class="h-12"></div>
+                <p id="usageTtdKananNamaOut" class="font-bold underline uppercase">ALIF IQBAL ROSYIDI</p>
+              </div>
             </div>
           </div>
         </div>
@@ -1454,6 +1471,19 @@
       if (tab === 'penggunaan') renderUsageSection();
     }
 
+    function switchLaporanTab(tab) {
+      ['kondisi', 'penggunaan'].forEach((t) => {
+        const sub = document.getElementById('lapSub-' + t);
+        const btn = document.getElementById('lapTabBtn-' + t);
+        if (sub) sub.classList.toggle('hidden', t !== tab);
+        if (btn) btn.className = t === tab
+          ? 'px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 text-white'
+          : 'px-4 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
+      });
+      if (tab === 'kondisi') renderLaporan();
+      if (tab === 'penggunaan') renderUsageSection();
+    }
+
     function switchQrSubTab(sub) {
       const isTitik = sub === 'titik';
       state.activeQrSubTab = sub;
@@ -1619,7 +1649,21 @@
     }
 
     function openAddAssetModal() {
-      document.getElementById('newAssetLoc').innerHTML = state.locations.map((l) => `<option value="${l.id}">${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})</option>`).join('');
+      const kat = document.getElementById('newAssetKat')?.value || 'APAR';
+      const isAparOrApab = ['APAR', 'APAB'].includes(kat);
+      const usedLocIds = new Map();
+      if (isAparOrApab) {
+        state.assets.forEach((a) => {
+          if (!a.cadangan && a.lokasiId && ['APAR', 'APAB'].includes(a.kategori)) {
+            usedLocIds.set(Number(a.lokasiId), a.kodeAset);
+          }
+        });
+      }
+      const locSel = document.getElementById('newAssetLoc');
+      locSel.innerHTML = `<option value="">-- Pilih Titik Lokasi --</option>` + state.locations.map((l) => {
+        const usedBy = isAparOrApab ? usedLocIds.get(Number(l.id)) : null;
+        return `<option value="${l.id}" ${usedBy ? 'disabled' : ''}>${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})${usedBy ? ` [Terpakai: ${usedBy}]` : ''}</option>`;
+      }).join('');
       const cb = document.getElementById('newAssetIsCadangan'); if (cb) { cb.checked = false; toggleCadanganFields(); }
       updateAutoAssetCode();
       document.getElementById('addAssetModal').classList.remove('hidden'); document.getElementById('addAssetModal').classList.add('flex');
@@ -1640,8 +1684,20 @@
       document.getElementById('editAssetExpired').value = expVal !== '-' ? expVal : '';
       const locSel = document.getElementById('editAssetLoc');
       if (locSel) {
+        const isAparOrApab = ['APAR', 'APAB'].includes(a.kategori);
+        const usedLocIds = new Map();
+        if (isAparOrApab) {
+          state.assets.forEach((other) => {
+            if (Number(other.id) !== Number(a.id) && !other.cadangan && other.lokasiId && ['APAR', 'APAB'].includes(other.kategori)) {
+              usedLocIds.set(Number(other.lokasiId), other.kodeAset);
+            }
+          });
+        }
         locSel.innerHTML = `<option value="">-- Tidak Terpasang / Kosong --</option>` +
-          state.locations.map((l) => `<option value="${l.id}">${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})</option>`).join('');
+          state.locations.map((l) => {
+            const usedBy = isAparOrApab ? usedLocIds.get(Number(l.id)) : null;
+            return `<option value="${l.id}" ${usedBy ? 'disabled' : ''}>${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})${usedBy ? ` [Terpakai: ${usedBy}]` : ''}</option>`;
+          }).join('');
         locSel.value = a.lokasiId ? String(a.lokasiId) : '';
       }
       document.getElementById('editAssetModal').classList.remove('hidden'); document.getElementById('editAssetModal').classList.add('flex');
@@ -1797,7 +1853,14 @@
     async function saveNewAsset(e) {
       e.preventDefault(); updateAutoAssetCode();
       const isCadangan = Boolean(document.getElementById('newAssetIsCadangan')?.checked);
+      const selectedLocId = document.getElementById('newAssetLoc').value;
       const kat = document.getElementById('newAssetKat').value;
+      if (!isCadangan && !selectedLocId) {
+        return;
+      }
+      if (!isCadangan && ['APAR', 'APAB'].includes(kat) && state.assets.some((a) => !a.cadangan && ['APAR', 'APAB'].includes(a.kategori) && Number(a.lokasiId) === Number(selectedLocId))) {
+        return;
+      }
       let statusAwal = 'Siap Pakai';
       if (isCadangan) {
         const items = getChecklistItemsByCategory(kat);
@@ -1805,7 +1868,7 @@
         statusAwal = hasNok ? 'Perlu Perbaikan' : 'Cadangan Siap';
       }
       const payload = {
-        action: 'addAsset', id: Date.now(), lokasiId: isCadangan ? null : Number(document.getElementById('newAssetLoc').value),
+        action: 'addAsset', id: Date.now(), lokasiId: isCadangan ? null : Number(selectedLocId),
         kodeAset: document.getElementById('newAssetKode').value.trim(), kategori: kat,
         subJenis: document.getElementById('newAssetJenis').value.trim(), spesifikasi: document.getElementById('newAssetKap').value.trim(),
         kelas: document.getElementById('newAssetKelas').value.trim() || '-', merk: document.getElementById('newAssetMerk').value.trim() || '-',
