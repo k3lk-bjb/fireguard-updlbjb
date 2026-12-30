@@ -13,8 +13,29 @@
   <style>
     @media print {
       .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-      @page { size: A4 landscape; margin: 10mm; }
+      body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
+      main { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      .overflow-x-auto { overflow: visible !important; }
+      #view-laporan > div:last-child,
+      #usagePrintArea {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      #lapTable,
+      #usageMatrixTable {
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: auto !important;
+        font-size: 9px !important;
+        word-break: break-word !important;
+      }
+      #lapTable th, #lapTable td,
+      #usageMatrixTable th, #usageMatrixTable td {
+        padding: 3px 4px !important;
+      }
+      @page { size: A4 landscape; margin: 8mm; }
       .print-break-inside { break-inside: avoid; }
     }
   </style>
@@ -512,7 +533,6 @@
             <input id="lapTtdNama" oninput="renderLaporan()" value="Fulan" placeholder="Nama" class="w-full p-1.5 border border-slate-300 rounded-lg mb-1" />
             <input id="lapTtdJabatan" oninput="renderLaporan()" value="Team Leader K3L &amp; Kam" placeholder="Jabatan" class="w-full p-1.5 border border-slate-300 rounded-lg" />
           </div>
-          <div class="flex flex-col gap-1.5 justify-end">
           <div class="flex items-end">
             <button onclick="window.print()" class="w-full py-2.5 bg-slate-900 text-white font-semibold rounded-xl hover:bg-slate-800">Cetak A4</button>
           </div>
