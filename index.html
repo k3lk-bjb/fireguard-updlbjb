@@ -306,7 +306,10 @@
           <!-- FOTO KONDISI LANGSUNG VIA KAMERA (TANPA UNGGAH FILE) -->
           <div class="p-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 text-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="font-bold text-slate-700">Foto Kondisi Saat Inspeksi (Wajib Kamera Langsung)</label>
+              <div>
+                <label class="font-bold text-slate-700">Foto Kondisi Saat Inspeksi (Wajib Kamera Langsung)</label>
+                <p id="inspPhotoStatus" class="text-[11px] font-semibold text-red-600 mt-0.5">Belum ada foto — wajib diambil sebelum menyimpan.</p>
+              </div>
               <div class="flex gap-2">
                 <button type="button" onclick="startPhotoCamera()" class="px-3 py-1.5 bg-slate-900 text-white font-semibold rounded-lg hover:bg-slate-800">Buka Kamera</button>
                 <button type="button" id="btnCapturePhoto" onclick="capturePhoto()" class="hidden px-3 py-1.5 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700">Ambil Foto</button>
@@ -321,7 +324,7 @@
           </div>
 
           <div class="flex items-center gap-4">
-            <button onclick="submitInspection()" class="px-5 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700">Simpan Inspeksi</button>
+            <button id="btnSubmitInspection" onclick="submitInspection()" class="px-5 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700 disabled:bg-slate-300 disabled:cursor-not-allowed" disabled>Simpan Inspeksi</button>
             <span id="inspMsg" class="text-sm font-semibold"></span>
           </div>
         </div>
@@ -1799,6 +1802,18 @@
       document.getElementById('inspectionFormWrapper').classList.remove('hidden');
       const statusLists = document.getElementById('inspectionStatusLists');
       if (statusLists) statusLists.classList.add('hidden');
+      document.getElementById('inspPhotoData').value = '';
+      const photoPreview = document.getElementById('inspPhotoPreview');
+      if (photoPreview) photoPreview.classList.add('hidden');
+      const btnRetake = document.getElementById('btnRetakePhoto');
+      if (btnRetake) btnRetake.classList.add('hidden');
+      const photoStatus = document.getElementById('inspPhotoStatus');
+      if (photoStatus) {
+        photoStatus.textContent = 'Belum ada foto — wajib diambil sebelum menyimpan.';
+        photoStatus.className = 'text-[11px] font-semibold text-red-600 mt-0.5';
+      }
+      const btnSubmit = document.getElementById('btnSubmitInspection');
+      if (btnSubmit) btnSubmit.disabled = true;
       document.getElementById('inspMsg').textContent = '';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1905,6 +1920,13 @@
       preview.classList.add('hidden');
       btnRetake.classList.add('hidden');
       document.getElementById('inspPhotoData').value = '';
+      const photoStatus = document.getElementById('inspPhotoStatus');
+      if (photoStatus) {
+        photoStatus.textContent = 'Belum ada foto — wajib diambil sebelum menyimpan.';
+        photoStatus.className = 'text-[11px] font-semibold text-red-600 mt-0.5';
+      }
+      const btnSubmit = document.getElementById('btnSubmitInspection');
+      if (btnSubmit) btnSubmit.disabled = true;
 
       try {
         photoCameraStream = await navigator.mediaDevices.getUserMedia({
@@ -1942,6 +1964,14 @@
       video.classList.add('hidden');
       btnCapture.classList.add('hidden');
       btnRetake.classList.remove('hidden');
+
+      const photoStatus = document.getElementById('inspPhotoStatus');
+      if (photoStatus) {
+        photoStatus.textContent = 'Foto berhasil diambil — siap dikirim.';
+        photoStatus.className = 'text-[11px] font-semibold text-emerald-600 mt-0.5';
+      }
+      const btnSubmit = document.getElementById('btnSubmitInspection');
+      if (btnSubmit) btnSubmit.disabled = false;
     }
 
     function stopPhotoCamera() {
