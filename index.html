@@ -633,7 +633,7 @@
   </div>
 
   <script>
-    const GAS_URL = ''; // Isi URL Web App Google Apps Script Anda di sini
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyzDZDuLCkHlbmgW_hgI5C7QT0f-c3YVTBHfuE79jiU757-3IOtXiskuEhCJoY05UiT/exec';
 
     const DEFAULT_ROLE_MATRIX = {
       'Admin / HSE': { dashboard: true, aset: true, inspeksi: true, lisensi: true, laporan: true, pengaturan: true },
@@ -1229,6 +1229,52 @@
       document.getElementById('qrScannerModal').classList.add('hidden');
       document.getElementById('qrScannerModal').classList.remove('flex');
     }
+
+    // Sinkronisasi data awal dari Google Apps Script
+    async function loadDataFromGAS() {
+      const badge = document.getElementById('syncBadge');
+      if (!GAS_URL) return;
+      if (badge) {
+        badge.textContent = 'Menyinkronkan...';
+        badge.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-100 text-amber-800';
+      }
+      try {
+        const res = await fetch(`${GAS_URL}?action=all`);
+        const data = await res.json();
+        if (data.status === 'ok') {
+          if (Array.isArray(data.users) && data.users.length) state.users = data.users;
+          if (Array.isArray(data.locations) && data.locations.length) state.locations = data.locations;
+          if (Array.isArray(data.assets) && data.assets.length) state.assets = data.assets;
+          if (Array.isArray(data.inspections)) state.inspections = data.inspections;
+          if (Array.isArray(data.licenses)) state.licenses = data.licenses;
+          localStorage.setItem('fg_cache', JSON.stringify({
+            users: state.users,
+            locations: state.locations,
+            assets: state.assets,
+            inspections: state.inspections,
+            licenses: state.licenses,
+          }));
+          if (badge) {
+            badge.textContent = 'Terhubung ke Google Sheets';
+            badge.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-800';
+          }
+          if (state.currentUser) renderAll();
+        }
+      } catch (err) {
+        const cached = localStorage.getItem('fg_cache');
+        if (cached) {
+          try { Object.assign(state, JSON.parse(cached)); } catch (_) {}
+        }
+        if (badge) {
+          badge.textContent = 'Mode Offline / Cache';
+          badge.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-red-100 text-red-700';
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDataFromGAS();
+    });
   </script>
 </body>
 </html>
