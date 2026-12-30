@@ -8,6 +8,8 @@
   <link rel="apple-touch-icon" href="https://upload.wikimedia.org/wikipedia/commons/2/20/Logo_PLN.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     @media print {
       .no-print { display: none !important; }
@@ -1247,7 +1249,7 @@
               <div class="min-w-0 leading-tight space-y-0.5">
                 <p class="font-mono font-black text-[13px] whitespace-nowrap">${l.kodeTitik}</p>
                 <p class="text-[9px] font-bold text-slate-900 leading-snug">${l.gedung || '-'}</p>
-                <p class="text-[9px] text-slate-700 leading-snug">${l.detail}</p>
+                <p class="text-[9px] text-slate-700 leading-snug">${getLocDetail(l)}</p>
                 <p class="text-[9px] font-bold text-red-700 pt-0.5 border-t border-slate-200">UPDL Banjarbaru</p>
               </div>
             </div>`;
@@ -1951,59 +1953,86 @@
 
       document.getElementById('assetTableBody').innerHTML = state.assets.map((a) => {
         const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+        const lokasiLabel = a.cadangan
+          ? 'Gudang Cadangan'
+          : (loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-');
+        const kapasitasVal = a.spesifikasi || a.kapasitas || '-';
         const isUnfit = ['Tidak Siap', 'Perlu Refill', 'Perlu Perbaikan', 'Tidak Layak'].includes(a.status);
         const statusCls = isUnfit
           ? 'bg-red-50 text-red-700 border border-red-200'
           : (a.cadangan ? 'bg-blue-50 text-blue-700 border border-blue-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
         return `<tr class="hover:bg-slate-50">
           <td class="p-3 font-mono font-semibold">${a.cadangan ? '<span class="text-blue-600">CADANGAN</span>' : (loc?.kodeTitik || '-')}</td>
-          <td class="p-3">${a.cadangan ? 'Gudang Cadangan' : (loc?.detail || '-')}</td>
+          <td class="p-3">${lokasiLabel}</td>
           <td class="p-3 font-mono font-bold">${a.kodeAset}</td>
           <td class="p-3">${a.kategori}</td>
           <td class="p-3">${a.subJenis}</td>
-          <td class="p-3">${a.spesifikasi}</td>
+          <td class="p-3">${kapasitasVal}</td>
           <td class="p-3">${a.kelas}</td>
           <td class="p-3">${a.merk}</td>
           <td class="p-3">${a.tahun}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap ${statusCls}">${a.status}</span></td>
-          <td class="p-3 text-right whitespace-nowrap space-x-2">
-            ${isUnfit ? `<button onclick="openManageAssetModal(${a.id})" class="text-amber-600 font-semibold hover:underline">Kelola</button>` : ''}
+          <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusCls}">${a.status}</span></td>
+          <td class="p-3 text-right whitespace-nowrap space-x-2 no-print">
+            ${isUnfit ? `<button onclick="openManageAssetModal(${a.id})" class="px-2 py-1 bg-amber-600 text-white rounded-lg text-[10px] font-semibold hover:bg-amber-700">Kelola</button>` : ''}
             <button onclick="openEditAssetModal(${a.id})" class="text-blue-600 font-semibold hover:underline">Edit</button>
             <button onclick="deleteAsset(${a.id})" class="text-red-600 font-semibold hover:underline">Hapus</button>
           </td>
         </tr>`;
-      }).join('');
+      }).join('') || '<tr><td colspan="11" class="p-4 text-center text-slate-400">Belum ada data aset.</td></tr>';
 
-      document.getElementById('locationTableBody').innerHTML = state.locations.map((l) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-mono font-bold">${l.kodeTitik}</td>
-          <td class="p-3">${l.gedung}</td>
-          <td class="p-3">${l.lantai}</td>
-          <td class="p-3">${getLocDetail(l)}</td>
-          <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${l.status}</span></td>
-          <td class="p-3 font-mono">${l.lat}, ${l.lng}</td>
-          <td class="p-3">${getLocKet(l)}</td>
-          <td class="p-3 text-right whitespace-nowrap space-x-2">
-            <button onclick="openEditLocationModal(${l.id})" class="text-blue-600 font-semibold hover:underline">Edit</button>
-            <button onclick="deleteLocation(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button>
-          </td>
-        </tr>
-      `).join('');
+      const locTbody = document.getElementById('locationTableBody');
+      if (locTbody) {
+        locTbody.innerHTML = state.locations.map((l) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-mono font-bold">${l.kodeTitik}</td>
+            <td class="p-3">${l.gedung || '-'}</td>
+            <td class="p-3">${l.lantai || '-'}</td>
+            <td class="p-3">${getLocDetail(l)}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${l.status || 'Aktif'}</span></td>
+            <td class="p-3 font-mono text-[11px]">${l.lat ?? '-'}, ${l.lng ?? '-'}</td>
+            <td class="p-3">${getLocKet(l)}</td>
+            <td class="p-3 text-right whitespace-nowrap space-x-2 no-print">
+              <button onclick="openEditLocationModal(${l.id})" class="text-blue-600 font-semibold hover:underline">Edit</button>
+              <button onclick="deleteLocation(${l.id})" class="text-red-600 font-semibold hover:underline">Hapus</button>
+            </td>
+          </tr>
+        `).join('') || '<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada titik lokasi.</td></tr>';
+      }
 
+      const belumList = state.assets.filter((a) => !a.cadangan && !inspectedIds.has(Number(a.id)));
+      const sudahList = state.assets.filter((a) => !a.cadangan && inspectedIds.has(Number(a.id)));
+      const belumEl = document.getElementById('listBelumDiperiksa');
+      const sudahEl = document.getElementById('listSudahDiperiksa');
+      if (belumEl) {
+        belumEl.innerHTML = belumList.map((a) => {
+          const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+          return `<div class="p-2.5 bg-amber-50 border border-amber-200 rounded-xl flex justify-between items-center">
+            <div><p class="font-mono font-bold text-slate-900">${a.kodeAset}</p><p class="text-slate-600">${loc ? loc.kodeTitik + ' — ' + getLocDetail(loc) : '-'}</p></div>
+            <span class="text-[10px] font-semibold text-amber-700">Belum</span>
+          </div>`;
+        }).join('') || '<p class="text-slate-400">Semua titik sudah diperiksa.</p>';
+      }
+      if (sudahEl) {
+        sudahEl.innerHTML = sudahList.map((a) => {
+          const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
+          return `<div class="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl flex justify-between items-center">
+            <div><p class="font-mono font-bold text-slate-900">${a.kodeAset}</p><p class="text-slate-600">${loc ? loc.kodeTitik + ' — ' + getLocDetail(loc) : '-'}</p></div>
+            <span class="text-[10px] font-semibold text-emerald-700">${a.status}</span>
+          </div>`;
+        }).join('') || '<p class="text-slate-400">Belum ada yang diperiksa bulan ini.</p>';
+      }
+
+      renderCadangan();
       renderGpsMap(state.selectedGpsLocId);
-
       renderQrSection();
-
-      const belumList = state.assets.filter((a) => !inspectedIds.has(Number(a.id)));
-      const sudahList = state.assets.filter((a) => inspectedIds.has(Number(a.id)));
-      document.getElementById('listBelumDiperiksa').innerHTML = belumList.map((a) => `<div class="p-2 bg-amber-50 border border-amber-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-amber-700 font-semibold">Belum</span></div>`).join('') || '<p class="text-slate-400">Semua sudah diperiksa.</p>';
-      document.getElementById('listSudahDiperiksa').innerHTML = sudahList.map((a) => `<div class="p-2 bg-emerald-50 border border-emerald-100 rounded-lg flex justify-between"><span><strong>${a.kodeAset}</strong> (${a.kategori})</span><span class="text-emerald-700 font-semibold">Sudah</span></div>`).join('') || '<p class="text-slate-400">Belum ada.</p>';
-
+      renderLisensi();
       renderLaporan();
       renderPengaturan();
-      renderLisensi();
-      renderCadangan();
     }
+
+    let gpsLeafletMap = null;
+    let gpsMarkersLayer = null;
+    let gpsMarkersById = {};
 
     function renderGpsMap(selectedId) {
       const mapCanvas = document.getElementById('gpsMapCanvas');
@@ -2017,32 +2046,73 @@
         return !isNaN(lat) && !isNaN(lng) && (lat !== 0 || lng !== 0);
       });
 
-      const activeLoc =
-        validLocs.find((l) => Number(l.id) === Number(selectedId)) || validLocs[0];
+      const activeLoc = selectedId
+        ? validLocs.find((l) => Number(l.id) === Number(selectedId))
+        : null;
 
       if (activeLoc) {
-        const lat = Number(activeLoc.lat);
-        const lng = Number(activeLoc.lng);
         state.selectedGpsLocId = activeLoc.id;
-        const embedUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=18&output=embed`;
-        mapCanvas.innerHTML = `<iframe
-          title="Peta Google Maps ${activeLoc.kodeTitik}"
-          src="${embedUrl}"
-          class="w-full h-full border-0"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          allowfullscreen
-        ></iframe>`;
         if (extLink) {
-          extLink.href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+          extLink.href = `https://www.google.com/maps/search/?api=1&query=${Number(activeLoc.lat)},${Number(activeLoc.lng)}`;
           extLink.textContent = `Buka ${activeLoc.kodeTitik} di Google Maps ↗`;
         }
+      } else if (extLink) {
+        extLink.href = 'https://www.google.com/maps';
+        extLink.textContent = 'Buka di Google Maps ↗';
+      }
+
+      if (typeof L !== 'undefined' && validLocs.length > 0) {
+        if (!gpsLeafletMap) {
+          mapCanvas.innerHTML = '';
+          gpsLeafletMap = L.map('gpsMapCanvas').setView([Number(validLocs[0].lat), Number(validLocs[0].lng)], 17);
+          L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 20,
+            attribution: '&copy; Google Maps'
+          }).addTo(gpsLeafletMap);
+          gpsMarkersLayer = L.layerGroup().addTo(gpsLeafletMap);
+        }
+
+        gpsMarkersLayer.clearLayers();
+        gpsMarkersById = {};
+        const bounds = [];
+
+        validLocs.forEach((l) => {
+          const lat = Number(l.lat);
+          const lng = Number(l.lng);
+          const isSelected = activeLoc && Number(l.id) === Number(activeLoc.id);
+          bounds.push([lat, lng]);
+
+          const marker = L.circleMarker([lat, lng], {
+            radius: isSelected ? 11 : 7,
+            fillColor: isSelected ? '#dc2626' : '#2563eb',
+            color: '#ffffff',
+            weight: isSelected ? 3 : 2,
+            opacity: 1,
+            fillOpacity: 0.95
+          }).addTo(gpsMarkersLayer);
+
+          marker.bindPopup(
+            `<div class="text-xs"><strong>${l.kodeTitik}</strong><br/>${l.gedung ? l.gedung + ' - ' : ''}${getLocDetail(l)}<br/><span class="font-mono text-[10px]">${lat}, ${lng}</span></div>`
+          );
+
+          marker.on('click', () => {
+            renderGpsMap(l.id);
+          });
+
+          gpsMarkersById[l.id] = marker;
+        });
+
+        setTimeout(() => {
+          gpsLeafletMap.invalidateSize();
+          if (activeLoc && gpsMarkersById[activeLoc.id]) {
+            gpsLeafletMap.setView([Number(activeLoc.lat), Number(activeLoc.lng)], Math.max(gpsLeafletMap.getZoom(), 18), { animate: true });
+            gpsMarkersById[activeLoc.id].openPopup();
+          } else if (bounds.length > 0) {
+            gpsLeafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 18 });
+          }
+        }, 100);
       } else {
         mapCanvas.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-4 text-center">Belum ada titik lokasi dengan koordinat latitude &amp; longitude yang valid.</div>`;
-        if (extLink) {
-          extLink.href = 'https://www.google.com/maps';
-          extLink.textContent = 'Buka di Google Maps ↗';
-        }
       }
 
       cardsEl.innerHTML = state.locations.map((l) => {
@@ -2056,7 +2126,7 @@
         return `<button type="button" onclick="renderGpsMap(${l.id})" class="text-left p-2.5 border rounded-xl transition ${activeCls}">
           <div class="flex items-center justify-between gap-2">
             <p class="font-mono font-bold text-slate-900">${l.kodeTitik}</p>
-            ${hasCoord ? `<span class="text-[10px] font-semibold text-blue-600">Lihat Peta</span>` : `<span class="text-[10px] text-slate-400">Tanpa GPS</span>`}
+            ${hasCoord ? `<span class="text-[10px] font-semibold ${isActive ? 'text-red-600' : 'text-blue-600'}">${isActive ? 'Disorot' : 'Lihat Peta'}</span>` : `<span class="text-[10px] text-slate-400">Tanpa GPS</span>`}
           </div>
           <p class="text-slate-700">${l.gedung ? l.gedung + ' — ' : ''}${getLocDetail(l)}</p>
           <p class="text-[10px] font-mono text-slate-500 mt-0.5">${l.lat}, ${l.lng}</p>
