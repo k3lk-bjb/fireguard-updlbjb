@@ -2021,7 +2021,7 @@
           <td class="p-3 font-mono font-bold">${l.kodeTitik}</td>
           <td class="p-3">${l.gedung}</td>
           <td class="p-3">${l.lantai}</td>
-          <td class="p-3">${l.detail}</td>
+          <td class="p-3">${getLocDetail(l)}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${l.status}</span></td>
           <td class="p-3 font-mono">${l.lat}, ${l.lng}</td>
           <td class="p-3">${l.ket || '-'}</td>
@@ -2095,65 +2095,65 @@
       modal.classList.add('flex');
     }
 
-    function closeAddLisensiModal() {
-      const modal = document.getElementById('addLisensiModal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function getLocDetail(l) {
+      if (!l) return '-';
+      return l.detail || l.areaDetail || l.detailLokasi || l['Detail Lokasi'] || l.lokasi || '-';
     }
 
-    async function saveNewLisensi(e) {
+    function openEditLocationModal(id) {
+      const l = state.locations.find((x) => Number(x.id) === Number(id));
+      if (!l) return;
+      document.getElementById('editLocId').value = l.id;
+      document.getElementById('editLocKode').value = l.kodeTitik;
+      document.getElementById('editLocStatus').value = l.status || 'Aktif';
+      document.getElementById('editLocGedung').value = l.gedung || '';
+      document.getElementById('editLocLantai').value = l.lantai || '';
+      document.getElementById('editLocDetail').value = getLocDetail(l) === '-' ? '' : getLocDetail(l);
+      document.getElementById('editLocLat').value = l.lat ?? '';
+      document.getElementById('editLocLng').value = l.lng ?? '';
+      document.getElementById('editLocKet').value = l.ket === '-' ? '' : (l.ket || '');
+      document.getElementById('editLocationModal').classList.remove('hidden');
+      document.getElementById('editLocationModal').classList.add('flex');
+    }
+
+    function closeEditLocationModal() {
+      document.getElementById('editLocationModal').classList.add('hidden');
+      document.getElementById('editLocationModal').classList.remove('flex');
+    }
+
+    async function saveEditLocation(e) {
       e.preventDefault();
-      const nip = document.getElementById('newLisNip').value.trim();
-      const nama = document.getElementById('newLisNama').value.trim();
-      const jabatan = document.getElementById('newLisJabatan').value.trim();
-      const skema = document.getElementById('newLisSkema').value.trim();
-      const masaBerlaku = document.getElementById('newLisExpired').value;
-      const fileInput = document.getElementById('newLisFile');
-      const file = fileInput && fileInput.files ? fileInput.files[0] : null;
-
-      let fileData = '';
-      let fileName = '';
-      if (file) {
-        fileName = file.name;
-        fileData = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = () => resolve('');
-          reader.readAsDataURL(file);
-        });
-      }
-
-      const newItem = {
-        action: 'addLicense',
-        id: Date.now(),
-        nip,
-        nama,
-        jabatan,
-        skema,
-        masaBerlaku,
-        fileName,
-        fileData,
-        fileUrl: ''
+      const id = Number(document.getElementById('editLocId').value);
+      const detailVal = document.getElementById('editLocDetail').value.trim();
+      const payload = {
+        action: 'updateLocation',
+        id,
+        kodeTitik: document.getElementById('editLocKode').value.trim(),
+        status: document.getElementById('editLocStatus').value,
+        gedung: document.getElementById('editLocGedung').value.trim(),
+        lantai: document.getElementById('editLocLantai').value.trim(),
+        detail: detailVal,
+        areaDetail: detailVal,
+        lat: Number(document.getElementById('editLocLat').value) || 0,
+        lng: Number(document.getElementById('editLocLng').value) || 0,
+        ket: document.getElementById('editLocKet').value.trim() || '-'
       };
-
-      state.licenses.push(newItem);
-      closeAddLisensiModal();
-      renderLisensi();
-
+      state.locations = state.locations.map((l) => Number(l.id) === id ? { ...l, ...payload } : l);
       try {
-        const res = await fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify(newItem)
-        });
-        const data = await res.json();
-        if (data && data.fileUrl) {
-          const idx = state.licenses.findIndex((x) => Number(x.id) === Number(newItem.id));
-          if (idx !== -1) state.licenses[idx].fileUrl = data.fileUrl;
-          renderLisensi();
-        }
+        localStorage.setItem('fireguard_cache_data', JSON.stringify({
+          locations: state.locations,
+          assets: state.assets,
+          users: state.users,
+          inspections: state.inspections,
+          licenses: state.licenses
+        }));
+      } catch (err) {}
+      closeEditLocationModal();
+      renderAll();
+      try {
+        await fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) });
       } catch (err) {
-        console.warn('Offline/CORS saat addLicense:', err);
+        console.warn('Offline/CORS saat updateLocation:', err);
       }
     }
 
