@@ -72,12 +72,30 @@
         </button>
       </div>
       <nav class="p-3 space-y-1 flex-1" id="sidebarNav">
-        <button data-menu="dashboard" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium bg-red-600 text-white truncate"><span class="nav-label">Dashboard</span></button>
-        <button data-menu="aset" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate"><span class="nav-label">Data Aset</span></button>
-        <button data-menu="inspeksi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate"><span class="nav-label">Inspeksi</span></button>
-        <button data-menu="lisensi" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate"><span class="nav-label">Lisensi</span></button>
-        <button data-menu="laporan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate"><span class="nav-label">Laporan</span></button>
-        <button data-menu="pengaturan" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate"><span class="nav-label">Pengaturan</span></button>
+        <button data-menu="dashboard" title="Dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-red-600 text-white truncate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button data-menu="aset" title="Data Aset" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+          <span class="nav-label">Data Aset</span>
+        </button>
+        <button data-menu="inspeksi" title="Inspeksi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3z"/><path d="M17 17h4v4h-4z"/><path d="M14 21h1"/></svg>
+          <span class="nav-label">Inspeksi</span>
+        </button>
+        <button data-menu="lisensi" title="Lisensi" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span class="nav-label">Lisensi</span>
+        </button>
+        <button data-menu="laporan" title="Laporan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+          <span class="nav-label">Laporan</span>
+        </button>
+        <button data-menu="pengaturan" title="Pengaturan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800 truncate">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="nav-label">Pengaturan</span>
+        </button>
       </nav>
       <div id="sidebarFooter" class="p-4 border-t border-slate-800 text-xs space-y-1">
         <p id="currentUserName" class="font-semibold text-white truncate">Fulan</p>
@@ -146,6 +164,7 @@
                   <th class="p-3">Kelas</th>
                   <th class="p-3">Merk</th>
                   <th class="p-3">Tahun</th>
+                  <th class="p-3">Expired</th>
                   <th class="p-3">Status</th>
                   <th class="p-3 text-right">Aksi</th>
                 </tr>
@@ -941,21 +960,30 @@
       const aside = document.getElementById('sidebarAside');
       const brand = document.getElementById('sidebarBrand');
       const footer = document.getElementById('sidebarFooter');
-      const nav = document.getElementById('sidebarNav');
       const icon = document.getElementById('sidebarToggleIcon');
+      const labels = document.querySelectorAll('#sidebarNav .nav-label');
+      const btns = document.querySelectorAll('#sidebarNav .nav-btn');
       if (state.sidebarCollapsed) {
         aside.classList.remove('md:w-64');
         aside.classList.add('md:w-16');
         brand.classList.add('hidden');
         footer.classList.add('hidden');
-        nav.classList.add('hidden');
+        labels.forEach((l) => l.classList.add('hidden'));
+        btns.forEach((b) => {
+          b.classList.remove('px-3.5');
+          b.classList.add('px-0', 'justify-center');
+        });
         icon.innerHTML = '<path d="m9 18 6-6-6-6"/>';
       } else {
         aside.classList.remove('md:w-16');
         aside.classList.add('md:w-64');
         brand.classList.remove('hidden');
         footer.classList.remove('hidden');
-        nav.classList.remove('hidden');
+        labels.forEach((l) => l.classList.remove('hidden'));
+        btns.forEach((b) => {
+          b.classList.add('px-3.5');
+          b.classList.remove('px-0', 'justify-center');
+        });
         icon.innerHTML = '<path d="m15 18-6-6 6-6"/>';
       }
     }
@@ -2021,14 +2049,17 @@
           <td class="p-3">${a.kelas}</td>
           <td class="p-3">${a.merk}</td>
           <td class="p-3">${a.tahun}</td>
+          <td class="p-3 whitespace-nowrap">${formatDateDDMMYYYY(getAssetExpired(a))}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${statusCls}">${a.status}</span></td>
-          <td class="p-3 text-right whitespace-nowrap space-x-2 no-print">
-            ${isUnfit ? `<button onclick="openManageAssetModal(${a.id})" class="px-2 py-1 bg-amber-600 text-white rounded-lg text-[10px] font-semibold hover:bg-amber-700">Kelola</button>` : ''}
-            <button onclick="openEditAssetModal(${a.id})" class="text-blue-600 font-semibold hover:underline">Edit</button>
-            <button onclick="deleteAsset(${a.id})" class="text-red-600 font-semibold hover:underline">Hapus</button>
+          <td class="p-3 text-right whitespace-nowrap no-print">
+            <div class="inline-flex items-center justify-end gap-1">
+              ${isUnfit ? `<button onclick="openManageAssetModal(${a.id})" title="Kelola Aset Tidak Layak" class="p-1.5 bg-amber-100 text-amber-700 rounded-lg hover:bg-amber-200 transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></button>` : ''}
+              <button onclick="openEditAssetModal(${a.id})" title="Edit Aset" class="p-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>
+              <button onclick="deleteAsset(${a.id})" title="Hapus Aset" class="p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>
+            </div>
           </td>
         </tr>`;
-      }).join('') || '<tr><td colspan="11" class="p-4 text-center text-slate-400">Belum ada data aset.</td></tr>';
+      }).join('') || '<tr><td colspan="12" class="p-4 text-center text-slate-400">Belum ada data aset.</td></tr>';
 
       const locTbody = document.getElementById('locationTableBody');
       if (locTbody) {
