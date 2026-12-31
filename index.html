@@ -1159,6 +1159,7 @@
       inspections: [],
       licenses: [...FALLBACK_LICENSES],
       aparUsageLogs: Array.isArray(savedUsageLogs) ? savedUsageLogs : [],
+      actionLogs: [],
       roleMatrix: savedMatrix || JSON.parse(JSON.stringify(DEFAULT_ROLE_MATRIX)),
       selectedQrTitikIds: new Set(),
       selectedQrAssetIds: new Set(),
@@ -1166,21 +1167,8 @@
       selectedGpsLocId: null
     };
 
-    let html5QrCodeInstance = null;
-    let photoCameraStream = null;
-
-    function toggleSidebar() {
-      const aside = document.getElementById('sidebarAside');
-      const brand = document.getElementById('sidebarBrand');
-      const footer = document.getElementById('sidebarFooter');
-      const icon = document.getElementById('sidebarToggleIcon');
-      if (!aside) return;
-      const collapsed = aside.classList.toggle('md:w-20');
-      aside.classList.toggle('md:w-64', !collapsed);
-      if (brand) brand.classList.toggle('hidden', collapsed);
-      if (footer) footer.classList.toggle('hidden', collapsed);
-      document.querySelectorAll('.nav-label').forEach((el) => el.classList.toggle('hidden', collapsed));
-      if (icon) icon.style.transform = collapsed ? 'rotate(180deg)' : '';
+    function getCurrentActor() {
+      return state.currentUser ? `${state.currentUser.nama} (${state.currentUser.role})` : 'System';
     }
 
     async function applyManageAction() {
@@ -1188,6 +1176,8 @@
       const act = document.getElementById('manageActionSelect').value;
       const asset = state.assets.find((a) => Number(a.id) === id); if (!asset) return;
 
+      const actionTime = new Date().toLocaleString('id-ID');
+      let actionLabel = '';
       let payload = null;
 
       if (act === 'REFILL') {
@@ -1196,8 +1186,14 @@
         asset.expired = newExp;
         asset.status = 'Siap Pakai';
         asset.manualResolved = true;
+        actionLabel = `Refill / Pengisian Ulang selesai (Exp baru: ${formatDateDDMMYYYY(newExp)})`;
         payload = {
           action: 'updateAsset',
+          aktor: getCurrentActor(),
+          actionType: 'REFILL',
+          actionLabel,
+          actionTime,
+          kodeAset: asset.kodeAset,
           id: asset.id,
           lokasiId: asset.lokasiId || null,
           status: asset.status,
@@ -1215,8 +1211,14 @@
         asset.status = 'Siap Pakai';
         asset.repairReason = reason;
         asset.manualResolved = true;
+        actionLabel = `Perbaikan selesai: ${reason}`;
         payload = {
           action: 'updateAsset',
+          aktor: getCurrentActor(),
+          actionType: 'REPAIR',
+          actionLabel,
+          actionTime,
+          kodeAset: asset.kodeAset,
           id: asset.id,
           lokasiId: asset.lokasiId || null,
           status: asset.status,
@@ -1231,8 +1233,14 @@
       } else if (act === 'RETIRED') {
         asset.status = 'Tidak Layak (Afkir)';
         asset.manualResolved = true;
+        actionLabel = 'Unit dinonaktifkan / Afkir (Tidak Layak)';
         payload = {
           action: 'updateAsset',
+          aktor: getCurrentActor(),
+          actionType: 'RETIRED',
+          actionLabel,
+          actionTime,
+          kodeAset: asset.kodeAset,
           id: asset.id,
           lokasiId: asset.lokasiId || null,
           status: asset.status,
@@ -1252,8 +1260,13 @@
         const oldBackupLocId = backup.lokasiId;
         backup.lokasiId = oldLocId; backup.cadangan = false; backup.status = 'Siap Pakai'; backup.manualResolved = true;
         asset.lokasiId = oldBackupLocId; asset.cadangan = true; asset.status = 'Perlu Perbaikan'; asset.manualResolved = true;
+        actionLabel = `Diganti dengan unit cadangan ${backup.kodeAset}`;
         payload = {
           action: 'swapAsset',
+          aktor: getCurrentActor(),
+          actionLabel,
+          actionTime,
+          kodeAset: asset.kodeAset,
           backupId: backup.id,
           targetId: asset.id,
           newBackupLocId: oldLocId,
@@ -1262,9 +1275,11 @@
         };
       }
 
+      if (actionLabel) {
+        state.actionLogs.push({ id: Date.now(), assetId: asset.id, kodeAset: asset.kodeAset, actionType: act, actionDetail: actionLabel, aktor: getCurrentActor(), actionTime });
+      }
       closeManageAssetModal();
       renderAll();
-
       if (payload) {
         try {
           await fetch(GAS_API_URL, {
@@ -1468,10 +1483,16 @@
         const fotoDirectUrl = getDirectImageUrl(lastIns?.fotoUrl);
         let tindakanInfo = null;
         if (asset) {
-          try {
-            const savedActions = JSON.parse(localStorage.getItem('fireguard_asset_actions') || '{}');
-            tindakanInfo = savedActions[String(asset.id)] || null;
-          } catch (e) {}
+          const assetActions = state.actionLogs.filter((al) => Number(al.assetId) === Number(asset.id));
+          if (assetActions.length > 0) {
+            const lastAct = assetActions[assetActions.length - 1];
+            tindakanInfo = { action: lastAct.actionDetail || lastAct.actionType, time: lastAct.actionTime || '-' };
+          } else {
+            try {
+              const savedActions = JSON.parse(localStorage.getItem('fireguard_asset_actions') || '{}');
+              tindakanInfo = savedActions[String(asset.id)] || null;
+            } catch (e) {}
+          }
           if (!tindakanInfo && asset.lastAction) {
             tindakanInfo = { action: asset.lastAction, time: asset.lastActionTime || '-' };
           }
@@ -2846,6 +2867,7 @@
           state.inspections = data.inspections || [];
           state.licenses = data.licenses || [...FALLBACK_LICENSES];
           if (data.usageLogs) state.aparUsageLogs = data.usageLogs;
+          if (data.actionLogs) state.actionLogs = data.actionLogs;
           statusEl.textContent = 'Terhubung ke GAS (Live)';
           statusEl.className = 'mt-2 font-semibold text-emerald-400';
         } else throw new Error(data.message || 'Response GAS tidak valid');
