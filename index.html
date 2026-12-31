@@ -768,6 +768,10 @@
       <div class="p-6 space-y-4 text-xs">
         <input type="hidden" id="manageAssetId" />
         <p class="text-slate-700">Aset: <strong id="manageAssetLabel" class="font-mono text-slate-900"></strong></p>
+        <div id="manageUnfitInfo" class="p-3 bg-red-50 border border-red-200 rounded-xl text-red-900 space-y-1">
+          <p class="font-bold text-red-800">Informasi Ketidaklayakan:</p>
+          <div id="manageUnfitDetails" class="text-[11px] leading-relaxed"></div>
+        </div>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Pilih Tindakan</label>
           <select id="manageActionSelect" onchange="toggleManageActionFields()" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white">
@@ -1744,6 +1748,39 @@
       document.getElementById('manageActionSelect').value = 'REFILL';
       document.getElementById('manageNewExpired').value = '';
       document.getElementById('manageRepairReason').value = '';
+
+      const unfitEl = document.getElementById('manageUnfitDetails');
+      if (unfitEl) {
+        const reasons = [];
+        if (a.status === 'Nonaktif (Digunakan)') {
+          const lastUsage = [...state.aparUsageLogs].reverse().find((u) => Number(u.assetId) === Number(a.id));
+          reasons.push(`<div><strong>Status:</strong> Nonaktif karena telah digunakan${lastUsage ? ` (${lastUsage.keperluan}${lastUsage.catatan && lastUsage.catatan !== '-' ? ' — ' + lastUsage.catatan : ''})` : ''}.</div>`);
+        }
+        const expVal = getAssetExpired(a);
+        if (expVal !== '-' && new Date(expVal) < new Date()) {
+          reasons.push(`<div><strong>Masa Berlaku:</strong> Sudah Expired (${formatDateDDMMYYYY(expVal)}).</div>`);
+        }
+        const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id));
+        const lastIns = insList.length ? insList[insList.length - 1] : null;
+        if (lastIns) {
+          let chk = {};
+          try {
+            chk = typeof lastIns.checklistJson === 'string' ? JSON.parse(lastIns.checklistJson || '{}') : (lastIns.checklistJson || {});
+          } catch (e) {}
+          const items = getChecklistItemsByCategory(a.kategori);
+          const labelMap = {};
+          items.forEach((it) => { labelMap[it.key] = it.label; });
+          const nokLabels = Object.entries(chk).filter(([, v]) => v === 'NOK').map(([k]) => labelMap[k] || k.replace(/_/g, ' '));
+          if (nokLabels.length > 0) {
+            reasons.push(`<div><strong>Indikator Tidak Sesuai:</strong> ${nokLabels.join(', ')}</div>`);
+          }
+          const rawNote = String(lastIns.catatan || '').trim();
+          if (rawNote && rawNote !== '-' && !(rawNote.startsWith('{') && rawNote.endsWith('}')) && rawNote.toLowerCase() !== 'siap pakai') {
+            reasons.push(`<div><strong>Catatan Inspektor:</strong> ${rawNote}</div>`);
+          }
+        }
+        unfitEl.innerHTML = reasons.length ? reasons.join('') : `<div>Status tercatat: <strong>${a.status}</strong> (belum ada detail temuan inspeksi tambahan).</div>`;
+      }
 
       const matchingBackups = state.assets.filter((b) =>
         Boolean(b.cadangan) &&
