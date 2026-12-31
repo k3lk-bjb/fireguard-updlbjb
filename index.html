@@ -2509,7 +2509,8 @@
         const tbody = rows.map((a, idx) => {
           const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
           const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
-          const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+          const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+          const ins = insList[insList.length - 1];
           const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
           const ev = (keys) => !ins ? '-' : keys.every((k) => chk[k] === 'OK') ? 'OK' : 'NOK';
           if (ins) { if (ins.statusAkhir === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
@@ -2540,7 +2541,8 @@
         const tbody = rows.map((a, idx) => {
           const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
           const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
-          const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+          const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
+          const ins = insList[insList.length - 1];
           const isOk = ins && ins.statusAkhir === 'Siap Pakai';
           const isNotOk = ins && ins.statusAkhir !== 'Siap Pakai';
           if (isOk) ok++; else if (isNotOk) notOk++; else belum++;
@@ -2580,8 +2582,13 @@
         const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
         const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
         const expVal = getAssetExpired(a);
-        const ins = state.inspections.find((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
-        if (ins) { if (a.status === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
+        const insList = state.inspections.filter((i) =>
+          Number(i.assetId) === Number(a.id) &&
+          Number(String(i.bulan || '').trim()) === bln &&
+          Number(String(i.tahun || '').trim()) === thn
+        );
+        const ins = insList.length ? insList[insList.length - 1] : null;
+        if (ins) { if (ins.statusAkhir === 'Siap Pakai' || a.status === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
         if (expVal !== '-') {
           const expDate = new Date(expVal);
           if (!isNaN(expDate.getTime())) {
@@ -2590,7 +2597,12 @@
             if (diffDays < 0) expiredCount++; else if (diffDays <= 30) warningCount++;
           }
         }
-        const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
+        let chk = {};
+        if (ins && ins.checklistJson) {
+          try {
+            chk = typeof ins.checklistJson === 'string' ? JSON.parse(ins.checklistJson) : ins.checklistJson;
+          } catch (e) { chk = {}; }
+        }
         return `<tr>
           <td class="border border-slate-800 p-2 text-center">${idx + 1}</td>
           <td class="border border-slate-800 p-2 font-mono font-bold">${a.kodeAset}</td>
@@ -2601,7 +2613,7 @@
           <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.pin || 'OK') : '-'}</td>
           <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.selang || 'OK') : '-'}</td>
           <td class="border border-slate-800 p-2 text-center">${ins ? sym(chk.handle || 'OK') : '-'}</td>
-          <td class="border border-slate-800 p-2">${ins ? ins.catatan : 'Belum diperiksa'}</td>
+          <td class="border border-slate-800 p-2">${ins ? (ins.catatan || '-') : 'Belum diperiksa'}</td>
         </tr>`;
       }).join('');
       document.getElementById('lapTable').innerHTML = `
