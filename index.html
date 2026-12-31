@@ -1437,6 +1437,16 @@
       return `${diffDays} hari lagi`;
     }
 
+    function getDirectImageUrl(url) {
+      if (!url) return '';
+      const s = String(url).trim();
+      const match = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (s.includes('drive.google.com') && match && match[1]) {
+        return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+      }
+      return s;
+    }
+
     function openPublicScan(type, kode) {
       const pubView = document.getElementById('publicScanView');
       const mainShell = document.getElementById('mainAppShell');
@@ -1451,9 +1461,20 @@
         let temuanItems = [];
         if (lastIns && lastIns.checklistJson) {
           try {
-            const chk = JSON.parse(lastIns.checklistJson || '{}');
+            const chk = typeof lastIns.checklistJson === 'string' ? JSON.parse(lastIns.checklistJson || '{}') : (lastIns.checklistJson || {});
             temuanItems = Object.entries(chk).filter(([, v]) => v === 'NOK').map(([k]) => k.replace(/_/g, ' ').toUpperCase());
           } catch (e) {}
+        }
+        const fotoDirectUrl = getDirectImageUrl(lastIns?.fotoUrl);
+        let tindakanInfo = null;
+        if (asset) {
+          try {
+            const savedActions = JSON.parse(localStorage.getItem('fireguard_asset_actions') || '{}');
+            tindakanInfo = savedActions[String(asset.id)] || null;
+          } catch (e) {}
+          if (!tindakanInfo && asset.lastAction) {
+            tindakanInfo = { action: asset.lastAction, time: asset.lastActionTime || '-' };
+          }
         }
         title.textContent = 'Hasil Inspeksi Titik: ' + kode;
         content.innerHTML = `
@@ -1470,16 +1491,18 @@
             ` : '<p class="text-xs text-amber-700 font-semibold mt-1">Aset: Kosong (Tidak ada APAR terpasang)</p>'}
           </div>
           ${lastIns ? `
-            <div class="space-y-2">
-              <p class="text-xs font-bold text-slate-600 uppercase">Foto Kondisi Saat Inspeksi</p>
-              <img src="${lastIns.fotoUrl || 'https://placehold.co/400x260/10b981/ffffff?text=Foto+Inspeksi'}" alt="Foto Inspeksi" class="w-full h-48 object-cover rounded-xl border" />
+            <div class="space-y-2.5">
+              <p class="text-xs font-bold text-slate-600 uppercase">FOTO HASIL INSPEKSI TERAKHIR</p>
+              <img src="${fotoDirectUrl || 'https://placehold.co/400x260/10b981/ffffff?text=Foto+Tidak+Tersedia'}" onerror="this.onerror=null;this.src='https://placehold.co/400x260/e2e8f0/475569?text=Foto+Tidak+Dapat+Dimuat';" alt="Foto Hasil Inspeksi Terakhir" class="w-full h-56 object-cover rounded-xl border bg-slate-100" />
               <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs space-y-1">
+                <p class="font-bold text-emerald-900 uppercase text-[10px]">Hasil Inspeksi Terakhir</p>
                 <p><strong>Status Inspeksi:</strong> ${lastIns.statusAkhir}</p>
                 <p><strong>Inspektor:</strong> ${lastIns.inspektor}</p>
                 <p><strong>Waktu:</strong> ${lastIns.tglInspeksi || (lastIns.bulan + '/' + lastIns.tahun)}</p>
-                <p><strong>Catatan:</strong> ${lastIns.catatan}</p>
+                <p><strong>Catatan:</strong> ${lastIns.catatan || '-'}</p>
               </div>
-              ${temuanItems.length ? `<div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700"><p class="font-bold">Temuan Inspeksi (${temuanItems.length}):</p><p class="mt-0.5">${temuanItems.join(', ')}</p></div>` : ''}
+              ${temuanItems.length ? `<div class="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700"><p class="font-bold">Temuan Inspeksi (${temuanItems.length}):</p><p class="mt-0.5">${temuanItems.join(', ')}</p></div>` : `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600"><p class="font-bold">Temuan Inspeksi:</p><p class="mt-0.5">Tidak ada temuan (semua indikator OK).</p></div>`}
+              ${tindakanInfo ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-0.5"><p class="font-bold">Tindakan Terakhir:</p><p>${tindakanInfo.action}</p><p class="text-[11px] text-amber-700"><strong>Waktu Tindakan:</strong> ${tindakanInfo.time}</p></div>` : `<div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600"><p class="font-bold">Tindakan:</p><p class="mt-0.5">Belum ada tindakan tercatat.</p></div>`}
             </div>
           ` : '<p class="text-xs text-amber-700 bg-amber-50 p-3 rounded-xl border border-amber-200">Belum ada riwayat inspeksi di titik ini.</p>'}
         `;
@@ -1490,6 +1513,14 @@
         const lastIns = insList[insList.length - 1];
         const expVal = getAssetExpired(asset);
         const isAfkir = asset && String(asset.status || '').toLowerCase().includes('afkir');
+
+        let temuanItemsAset = [];
+        if (lastIns && lastIns.checklistJson) {
+          try {
+            const chk = typeof lastIns.checklistJson === 'string' ? JSON.parse(lastIns.checklistJson || '{}') : (lastIns.checklistJson || {});
+            temuanItemsAset = Object.entries(chk).filter(([, v]) => v === 'NOK').map(([k]) => k.replace(/_/g, ' ').toUpperCase());
+          } catch (e) {}
+        }
 
         title.textContent = 'Detail Aset: ' + kode;
         content.innerHTML = asset ? `
@@ -1505,7 +1536,26 @@
           </div>
           <div class="text-xs space-y-2">
             <p class="font-bold text-slate-600 uppercase">Hasil Inspeksi Terakhir</p>
-            ${lastIns ? `<div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl"><p><strong>${lastIns.statusAkhir}</strong> oleh ${lastIns.inspektor}</p><p class="text-slate-600 mt-1">${lastIns.catatan}</p></div>` : '<p class="text-slate-400">Belum ada inspeksi.</p>'}
+            ${lastIns ? `
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1">
+                <p><strong>Status Hasil Inspeksi:</strong> ${lastIns.statusAkhir || '-'}</p>
+                <p><strong>Pelaksanaan Inspeksi Terakhir:</strong> ${lastIns.tglInspeksi || (lastIns.bulan + '/' + lastIns.tahun)}</p>
+                <p><strong>Oleh Siapa (Inspektor):</strong> ${lastIns.inspektor || '-'}</p>
+                <p><strong>Keterangan:</strong> ${lastIns.catatan || '-'}</p>
+              </div>
+              ${temuanItemsAset.length ? `
+                <div class="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 space-y-1">
+                  <p class="font-bold">Temuan Inspeksi (${temuanItemsAset.length}):</p>
+                  <p>${temuanItemsAset.join(', ')}</p>
+                  ${lastIns.catatan && lastIns.catatan !== '-' ? `<p class="text-[11px] pt-1 border-t border-red-200"><strong>Keterangan Temuan:</strong> ${lastIns.catatan}</p>` : ''}
+                </div>
+              ` : `
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-600">
+                  <p class="font-bold">Temuan Inspeksi:</p>
+                  <p class="mt-0.5">Tidak ada temuan (semua indikator OK).</p>
+                </div>
+              `}
+            ` : '<p class="text-slate-400">Belum ada inspeksi.</p>'}
           </div>
         ` : '<p class="text-xs text-red-600">Data aset tidak ditemukan.</p>';
       }
@@ -1713,97 +1763,6 @@
       }
     }
 
-    function updateAutoAssetCode() {
-      const kat = document.getElementById('newAssetKat').value;
-      const jenis = document.getElementById('newAssetJenis').value;
-      const prefix = `${getCategoryPrefix(kat)}-${cleanAlpha(jenis || 'GEN', 3)}-`;
-      const existingNums = state.assets.filter((a) => String(a.kodeAset || '').startsWith(prefix)).map((a) => parseInt(String(a.kodeAset).split('-')[2], 10) || 0);
-      document.getElementById('newAssetKode').value = `${prefix}${String((existingNums.length ? Math.max(...existingNums) : 0) + 1).padStart(3, '0')}`;
-      if (document.getElementById('newAssetIsCadangan')?.checked) renderCadanganChecklist();
-    }
-
-    function openAddAssetModal() {
-      const kat = document.getElementById('newAssetKat')?.value || 'APAR';
-      const isAparOrApab = ['APAR', 'APAB'].includes(kat);
-      const usedLocIds = new Map();
-      if (isAparOrApab) {
-        state.assets.forEach((a) => {
-          if (!a.cadangan && a.lokasiId && ['APAR', 'APAB'].includes(a.kategori)) {
-            usedLocIds.set(Number(a.lokasiId), a.kodeAset);
-          }
-        });
-      }
-      const locSel = document.getElementById('newAssetLoc');
-      locSel.innerHTML = `<option value="">-- Pilih Titik Lokasi --</option>` + state.locations.map((l) => {
-        const usedBy = isAparOrApab ? usedLocIds.get(Number(l.id)) : null;
-        return `<option value="${l.id}" ${usedBy ? 'disabled' : ''}>${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})${usedBy ? ` [Terpakai: ${usedBy}]` : ''}</option>`;
-      }).join('');
-      const cb = document.getElementById('newAssetIsCadangan'); if (cb) { cb.checked = false; toggleCadanganFields(); }
-      updateAutoAssetCode();
-      document.getElementById('addAssetModal').classList.remove('hidden'); document.getElementById('addAssetModal').classList.add('flex');
-    }
-    function closeAddAssetModal() { document.getElementById('addAssetModal').classList.add('hidden'); document.getElementById('addAssetModal').classList.remove('flex'); }
-
-    function openEditAssetModal(id) {
-      const a = state.assets.find((x) => Number(x.id) === Number(id)); if (!a) return;
-      document.getElementById('editAssetId').value = a.id;
-      document.getElementById('editAssetKode').value = a.kodeAset;
-      document.getElementById('editAssetStatus').value = a.status;
-      document.getElementById('editAssetJenis').value = a.subJenis;
-      document.getElementById('editAssetKap').value = getAssetKapasitas(a);
-      document.getElementById('editAssetKelas').value = a.kelas === '-' ? '' : a.kelas;
-      document.getElementById('editAssetMerk').value = a.merk === '-' ? '' : a.merk;
-      document.getElementById('editAssetTahun').value = a.tahun;
-      const expVal = getAssetExpired(a);
-      document.getElementById('editAssetExpired').value = expVal !== '-' ? expVal : '';
-      const locSel = document.getElementById('editAssetLoc');
-      if (locSel) {
-        const isAparOrApab = ['APAR', 'APAB'].includes(a.kategori);
-        const usedLocIds = new Map();
-        if (isAparOrApab) {
-          state.assets.forEach((other) => {
-            if (Number(other.id) !== Number(a.id) && !other.cadangan && other.lokasiId && ['APAR', 'APAB'].includes(other.kategori)) {
-              usedLocIds.set(Number(other.lokasiId), other.kodeAset);
-            }
-          });
-        }
-        locSel.innerHTML = `<option value="">-- Tidak Terpasang / Kosong --</option>` +
-          state.locations.map((l) => {
-            const usedBy = isAparOrApab ? usedLocIds.get(Number(l.id)) : null;
-            return `<option value="${l.id}" ${usedBy ? 'disabled' : ''}>${l.kodeTitik} — ${l.gedung || '-'} (${getLocDetail(l)})${usedBy ? ` [Terpakai: ${usedBy}]` : ''}</option>`;
-          }).join('');
-        locSel.value = a.lokasiId ? String(a.lokasiId) : '';
-      }
-      document.getElementById('editAssetModal').classList.remove('hidden'); document.getElementById('editAssetModal').classList.add('flex');
-    }
-    function closeEditAssetModal() { document.getElementById('editAssetModal').classList.add('hidden'); document.getElementById('editAssetModal').classList.remove('flex'); }
-
-    async function saveEditAsset(e) {
-      e.preventDefault();
-      const id = Number(document.getElementById('editAssetId').value);
-      const locVal = document.getElementById('editAssetLoc')?.value;
-      const statusVal = document.getElementById('editAssetStatus').value;
-      const payload = {
-        action: 'updateAsset',
-        id,
-        lokasiId: locVal ? Number(locVal) : null,
-        status: statusVal,
-        cadangan: statusVal === 'Cadangan Siap',
-        subJenis: document.getElementById('editAssetJenis').value.trim(),
-        spesifikasi: document.getElementById('editAssetKap').value.trim(),
-        kelas: document.getElementById('editAssetKelas').value.trim() || '-',
-        merk: document.getElementById('editAssetMerk').value.trim() || '-',
-        tahun: Number(document.getElementById('editAssetTahun').value),
-        expired: document.getElementById('editAssetExpired').value || '-'
-      };
-      state.assets = state.assets.map((a) => Number(a.id) === id ? { ...a, ...payload } : a);
-      closeEditAssetModal();
-      renderAll();
-      try {
-        await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
-      } catch (err) { console.warn('Offline saat updateAsset:', err); }
-    }
-
     function toggleManageActionFields() {
       const act = document.getElementById('manageActionSelect').value;
       document.getElementById('manageRefillField').classList.toggle('hidden', act !== 'REFILL');
@@ -1867,35 +1826,6 @@
       document.getElementById('manageAssetModal').classList.remove('hidden'); document.getElementById('manageAssetModal').classList.add('flex');
     }
     function closeManageAssetModal() { document.getElementById('manageAssetModal').classList.add('hidden'); document.getElementById('manageAssetModal').classList.remove('flex'); }
-
-    function applyManageAction() {
-      const id = Number(document.getElementById('manageAssetId').value);
-      const act = document.getElementById('manageActionSelect').value;
-      const asset = state.assets.find((a) => Number(a.id) === id); if (!asset) return;
-
-      if (act === 'REFILL') {
-        const newExp = document.getElementById('manageNewExpired').value;
-        if (!newExp) { return; }
-        asset.expired = newExp;
-        asset.status = 'Siap Pakai';
-      } else if (act === 'REPAIR') {
-        const reason = document.getElementById('manageRepairReason').value.trim();
-        if (!reason) { return; }
-        asset.status = 'Siap Pakai';
-        asset.repairReason = reason;
-      } else if (act === 'RETIRED') {
-        asset.status = 'Tidak Layak (Afkir)';
-      } else if (act === 'REPLACE') {
-        const backupId = Number(document.getElementById('manageReplaceSelect').value);
-        const backup = state.assets.find((b) => Number(b.id) === backupId);
-        if (!backup) { return; }
-        const oldLocId = asset.lokasiId;
-        const oldBackupLocId = backup.lokasiId;
-        backup.lokasiId = oldLocId; backup.cadangan = false; backup.status = 'Siap Pakai';
-        asset.lokasiId = oldBackupLocId; asset.cadangan = true; asset.status = 'Perlu Perbaikan';
-      }
-      closeManageAssetModal(); renderAll();
-    }
 
     function updateAutoLocCode() {
       const prefix = `${getCategoryPrefix(document.getElementById('newLocKat').value)}-${cleanAlpha(document.getElementById('newLocGedung').value || 'GDG', 3)}-`;
