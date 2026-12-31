@@ -1150,22 +1150,37 @@
     try { savedMatrix = JSON.parse(localStorage.getItem('fireguard_role_matrix') || 'null'); } catch (e) {}
     let savedUsageLogs = [];
     try { savedUsageLogs = JSON.parse(localStorage.getItem('fireguard_usage_logs') || '[]'); } catch (e) {}
-
     const state = {
-      currentUser: null,
       locations: [],
       assets: [],
       users: [],
       inspections: [],
-      licenses: [...FALLBACK_LICENSES],
+      licenses: [],
       aparUsageLogs: Array.isArray(savedUsageLogs) ? savedUsageLogs : [],
       actionLogs: [],
+      currentUser: null,
       roleMatrix: savedMatrix || JSON.parse(JSON.stringify(DEFAULT_ROLE_MATRIX)),
-      selectedQrTitikIds: new Set(),
-      selectedQrAssetIds: new Set(),
+      selectedGpsLocId: null,
       activeQrSubTab: 'titik',
-      selectedGpsLocId: null
+      selectedQrTitikIds: new Set(),
+      selectedQrAssetIds: new Set()
     };
+    let html5QrCodeInstance = null;
+    let photoCameraStream = null;
+    let isSidebarCollapsed = false;
+
+    function toggleSidebar() {
+      const aside = document.getElementById('sidebarAside');
+      const brand = document.getElementById('sidebarBrand');
+      const icon = document.getElementById('sidebarToggleIcon');
+      if (!aside) return;
+      isSidebarCollapsed = !isSidebarCollapsed;
+      aside.classList.toggle('md:w-64', !isSidebarCollapsed);
+      aside.classList.toggle('md:w-20', isSidebarCollapsed);
+      if (brand) brand.classList.toggle('hidden', isSidebarCollapsed);
+      document.querySelectorAll('.nav-label').forEach((el) => el.classList.toggle('hidden', isSidebarCollapsed));
+      if (icon) icon.style.transform = isSidebarCollapsed ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
 
     function getCurrentActor() {
       return state.currentUser ? `${state.currentUser.nama} (${state.currentUser.role})` : 'System';
@@ -1790,122 +1805,122 @@
       document.getElementById('manageRepairField').classList.toggle('hidden', act !== 'REPAIR');
       document.getElementById('manageReplaceField').classList.toggle('hidden', act !== 'REPLACE');
     }
-
-    function openManageAssetModal(id) {
-      const a = state.assets.find((x) => Number(x.id) === Number(id)); if (!a) return;
-      document.getElementById('manageAssetId').value = a.id;
-      document.getElementById('manageAssetLabel').textContent = `${a.kodeAset} (${a.status})`;
-      document.getElementById('manageActionSelect').value = 'REFILL';
-      document.getElementById('manageNewExpired').value = '';
-      document.getElementById('manageRepairReason').value = '';
-
-      const unfitEl = document.getElementById('manageUnfitDetails');
-      if (unfitEl) {
-        const reasons = [];
-        if (a.status === 'Nonaktif (Digunakan)') {
-          const lastUsage = [...state.aparUsageLogs].reverse().find((u) => Number(u.assetId) === Number(a.id));
-          reasons.push(`<div><strong>Status:</strong> Nonaktif karena telah digunakan${lastUsage ? ` (${lastUsage.keperluan}${lastUsage.catatan && lastUsage.catatan !== '-' ? ' — ' + lastUsage.catatan : ''})` : ''}.</div>`);
-        }
-        const expVal = getAssetExpired(a);
-        if (expVal !== '-' && new Date(expVal) < new Date()) {
-          reasons.push(`<div><strong>Masa Berlaku:</strong> Sudah Expired (${formatDateDDMMYYYY(expVal)}).</div>`);
-        }
-        const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id));
-        const lastIns = insList.length ? insList[insList.length - 1] : null;
-        if (lastIns) {
-          let chk = {};
-          try {
-            chk = typeof lastIns.checklistJson === 'string' ? JSON.parse(lastIns.checklistJson || '{}') : (lastIns.checklistJson || {});
-          } catch (e) {}
-          const items = getChecklistItemsByCategory(a.kategori);
-          const labelMap = {};
-          items.forEach((it) => { labelMap[it.key] = it.label; });
-          const nokLabels = Object.entries(chk).filter(([, v]) => v === 'NOK').map(([k]) => labelMap[k] || k.replace(/_/g, ' '));
-          if (nokLabels.length > 0) {
-            reasons.push(`<div><strong>Indikator Tidak Sesuai:</strong> ${nokLabels.join(', ')}</div>`);
-          }
-          const rawNote = String(lastIns.catatan || '').trim();
-          if (rawNote && rawNote !== '-' && !(rawNote.startsWith('{') && rawNote.endsWith('}')) && rawNote.toLowerCase() !== 'siap pakai') {
-            reasons.push(`<div><strong>Catatan Inspektor:</strong> ${rawNote}</div>`);
-          }
-        }
-        unfitEl.innerHTML = reasons.length ? reasons.join('') : `<div>Status tercatat: <strong>${a.status}</strong> (belum ada detail temuan inspeksi tambahan).</div>`;
-      }
-
-      const matchingBackups = state.assets.filter((b) =>
-        Boolean(b.cadangan) &&
-        Number(b.id) !== Number(a.id) &&
-        String(b.subJenis || '').toLowerCase() === String(a.subJenis || '').toLowerCase() &&
-        String(getAssetKapasitas(b)).toLowerCase() === String(getAssetKapasitas(a)).toLowerCase()
-      );
-      const repSel = document.getElementById('manageReplaceSelect');
-      repSel.innerHTML = matchingBackups.length
-        ? matchingBackups.map((b) => `<option value="${b.id}">${b.kodeAset} — ${b.subJenis} (${getAssetKapasitas(b)})</option>`).join('')
-        : '<option value="">Tidak ada unit cadangan dengan spesifikasi sama</option>';
-
-      toggleManageActionFields();
-      document.getElementById('manageAssetModal').classList.remove('hidden'); document.getElementById('manageAssetModal').classList.add('flex');
-    }
-    function closeManageAssetModal() { document.getElementById('manageAssetModal').classList.add('hidden'); document.getElementById('manageAssetModal').classList.remove('flex'); }
-
-    function updateAutoLocCode() {
-      const prefix = `${getCategoryPrefix(document.getElementById('newLocKat').value)}-${cleanAlpha(document.getElementById('newLocGedung').value || 'GDG', 3)}-`;
-      const existingNums = state.locations.filter((l) => String(l.kodeTitik || '').startsWith(prefix)).map((l) => parseInt(String(l.kodeTitik).split('-')[2], 10) || 0);
-      document.getElementById('newLocKode').value = `${prefix}${String((existingNums.length ? Math.max(...existingNums) : 0) + 1).padStart(3, '0')}`;
+    function updateAutoAssetCode() {
+      const katEl = document.getElementById('newAssetKat');
+      const jenisEl = document.getElementById('newAssetJenis');
+      const kodeEl = document.getElementById('newAssetKode');
+      if (!katEl || !kodeEl) return;
+      const kat = katEl.value || 'APAR';
+      const jenis = cleanAlpha(jenisEl?.value || 'GEN', 3);
+      const prefix = `${getCategoryPrefix(kat)}-${jenis}-`;
+      const existingNums = state.assets
+        .filter((a) => String(a.kodeAset || '').startsWith(prefix))
+        .map((a) => parseInt(String(a.kodeAset).split('-')[2], 10) || 0);
+      kodeEl.value = `${prefix}${String((existingNums.length ? Math.max(...existingNums) : 0) + 1).padStart(3, '0')}`;
+      populateAddAssetLocations();
+      if (document.getElementById('newAssetIsCadangan')?.checked) renderCadanganChecklist();
     }
 
-    function openAddLocationModal() { updateAutoLocCode(); document.getElementById('addLocationModal').classList.remove('hidden'); document.getElementById('addLocationModal').classList.add('flex'); }
-    function closeAddLocationModal() { document.getElementById('addLocationModal').classList.add('hidden'); document.getElementById('addLocationModal').classList.remove('flex'); }
-
-    async function saveNewLocation(e) {
-      e.preventDefault(); updateAutoLocCode();
-      const payload = {
-        action: 'addLocation', id: Date.now(), kodeTitik: document.getElementById('newLocKode').value.trim(),
-        gedung: document.getElementById('newLocGedung').value.trim(), lantai: document.getElementById('newLocLantai').value.trim(),
-        detail: document.getElementById('newLocDetail').value.trim(), status: 'Aktif',
-        lat: Number(document.getElementById('newLocLat').value) || -3.4422, lng: Number(document.getElementById('newLocLng').value) || 114.8315,
-        ket: document.getElementById('newLocKet').value.trim() || '-'
-      };
-      state.locations.push(payload); state.selectedQrTitikIds.add(Number(payload.id));
-      closeAddLocationModal(); renderAll();
-      try { await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); } catch (err) {}
+    function populateAddAssetLocations() {
+      const sel = document.getElementById('newAssetLoc');
+      const kat = document.getElementById('newAssetKat')?.value || 'APAR';
+      if (!sel) return;
+      const isAparApab = ['APAR', 'APAB'].includes(kat);
+      const prevVal = sel.value;
+      sel.innerHTML = `<option value="">-- Pilih Titik Lokasi --</option>` + state.locations.map((l) => {
+        const usedBy = state.assets.find((a) => !a.cadangan && ['APAR', 'APAB'].includes(a.kategori) && Number(a.lokasiId) === Number(l.id));
+        const isDisabled = isAparApab && Boolean(usedBy);
+        return `<option value="${l.id}" ${isDisabled ? 'disabled' : ''}>${l.kodeTitik} — ${l.gedung ? l.gedung + ' - ' : ''}${getLocDetail(l)}${isDisabled ? ` (Sudah digunakan oleh ${usedBy.kodeAset})` : ''}</option>`;
+      }).join('');
+      if (prevVal && !sel.querySelector(`option[value="${prevVal}"]`)?.disabled) sel.value = prevVal;
     }
 
-    async function deleteLocation(id) {
-      state.locations = state.locations.filter((x) => Number(x.id) !== Number(id));
-      state.selectedQrTitikIds.delete(Number(id)); renderAll();
-      try { await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'deleteLocation', id }) }); } catch (err) {}
+    function openAddAssetModal() {
+      document.getElementById('newAssetJenis').value = '';
+      document.getElementById('newAssetKap').value = '';
+      document.getElementById('newAssetKelas').value = '';
+      document.getElementById('newAssetMerk').value = '';
+      document.getElementById('newAssetTahun').value = new Date().getFullYear();
+      document.getElementById('newAssetExpired').value = '';
+      const cb = document.getElementById('newAssetIsCadangan');
+      if (cb) cb.checked = false;
+      toggleCadanganFields();
+      populateAddAssetLocations();
+      updateAutoAssetCode();
+      document.getElementById('addAssetModal').classList.remove('hidden');
+      document.getElementById('addAssetModal').classList.add('flex');
     }
 
-    function openEditLocationModal(id) {
-      const l = state.locations.find((x) => Number(x.id) === Number(id)); if (!l) return;
-      document.getElementById('editLocId').value = l.id;
-      document.getElementById('editLocKode').value = l.kodeTitik;
-      document.getElementById('editLocStatus').value = l.status || 'Aktif';
-      document.getElementById('editLocGedung').value = l.gedung || '';
-      document.getElementById('editLocLantai').value = l.lantai || '';
-      document.getElementById('editLocDetail').value = getLocDetail(l) === '-' ? '' : getLocDetail(l);
-      document.getElementById('editLocLat').value = l.lat ?? '';
-      document.getElementById('editLocLng').value = l.lng ?? '';
-      document.getElementById('editLocKet').value = getLocKet(l) === '-' ? '' : getLocKet(l);
-      document.getElementById('editLocationModal').classList.remove('hidden'); document.getElementById('editLocationModal').classList.add('flex');
+    function closeAddAssetModal() {
+      document.getElementById('addAssetModal').classList.add('hidden');
+      document.getElementById('addAssetModal').classList.remove('flex');
     }
-    function closeEditLocationModal() { document.getElementById('editLocationModal').classList.add('hidden'); document.getElementById('editLocationModal').classList.remove('flex'); }
 
-    async function saveEditLocation(e) {
+    function openEditAssetModal(id) {
+      const a = state.assets.find((x) => Number(x.id) === Number(id));
+      if (!a) return;
+      document.getElementById('editAssetId').value = a.id;
+      document.getElementById('editAssetKode').value = a.kodeAset || '';
+      document.getElementById('editAssetStatus').value = a.status || 'Siap Pakai';
+      document.getElementById('editAssetJenis').value = a.subJenis || '';
+      document.getElementById('editAssetKap').value = getAssetKapasitas(a) === '-' ? '' : getAssetKapasitas(a);
+      document.getElementById('editAssetKelas').value = a.kelas === '-' ? '' : (a.kelas || '');
+      document.getElementById('editAssetMerk').value = a.merk === '-' ? '' : (a.merk || '');
+      document.getElementById('editAssetTahun').value = a.tahun || 2026;
+      const exp = getAssetExpired(a);
+      document.getElementById('editAssetExpired').value = exp !== '-' && String(exp).includes('-') && String(exp).length === 10 ? exp : '';
+
+      const isAparApab = ['APAR', 'APAB'].includes(a.kategori);
+      const locSel = document.getElementById('editAssetLoc');
+      locSel.innerHTML = `<option value="">-- Gudang Cadangan / Kosong --</option>` + state.locations.map((l) => {
+        const usedBy = state.assets.find((other) => Number(other.id) !== Number(a.id) && !other.cadangan && ['APAR', 'APAB'].includes(other.kategori) && Number(other.lokasiId) === Number(l.id));
+        const isDisabled = isAparApab && Boolean(usedBy);
+        return `<option value="${l.id}" ${Number(a.lokasiId) === Number(l.id) ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}>${l.kodeTitik} — ${l.gedung ? l.gedung + ' - ' : ''}${getLocDetail(l)}${isDisabled ? ` (Sudah digunakan oleh ${usedBy.kodeAset})` : ''}</option>`;
+      }).join('');
+
+      document.getElementById('editAssetModal').classList.remove('hidden');
+      document.getElementById('editAssetModal').classList.add('flex');
+    }
+
+    function closeEditAssetModal() {
+      document.getElementById('editAssetModal').classList.add('hidden');
+      document.getElementById('editAssetModal').classList.remove('flex');
+    }
+
+    async function saveEditAsset(e) {
       e.preventDefault();
-      const id = Number(document.getElementById('editLocId').value);
-      const detailVal = document.getElementById('editLocDetail').value.trim();
+      const id = Number(document.getElementById('editAssetId').value);
+      const asset = state.assets.find((x) => Number(x.id) === id);
+      if (!asset) return;
+      const locVal = document.getElementById('editAssetLoc').value;
+      const newStatus = document.getElementById('editAssetStatus').value;
       const payload = {
-        action: 'updateLocation', id, kodeTitik: document.getElementById('editLocKode').value.trim(),
-        status: document.getElementById('editLocStatus').value, gedung: document.getElementById('editLocGedung').value.trim(),
-        lantai: document.getElementById('editLocLantai').value.trim(), detail: detailVal, areaDetail: detailVal,
-        lat: Number(document.getElementById('editLocLat').value) || 0, lng: Number(document.getElementById('editLocLng').value) || 0,
-        ket: document.getElementById('editLocKet').value.trim() || '-'
+        action: 'updateAsset',
+        aktor: getCurrentActor(),
+        id,
+        kodeAset: asset.kodeAset,
+        lokasiId: locVal ? Number(locVal) : null,
+        cadangan: !locVal || newStatus === 'Cadangan Siap',
+        status: newStatus,
+        subJenis: document.getElementById('editAssetJenis').value.trim(),
+        spesifikasi: document.getElementById('editAssetKap').value.trim(),
+        kelas: document.getElementById('editAssetKelas').value.trim() || '-',
+        merk: document.getElementById('editAssetMerk').value.trim() || '-',
+        tahun: Number(document.getElementById('editAssetTahun').value) || 2026,
+        expired: document.getElementById('editAssetExpired').value || '-'
       };
-      state.locations = state.locations.map((l) => Number(l.id) === id ? { ...l, ...payload } : l);
-      closeEditLocationModal(); renderAll();
-      try { await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); } catch (err) {}
+      state.assets = state.assets.map((a) => Number(a.id) === id ? { ...a, ...payload } : a);
+      closeEditAssetModal();
+      renderAll();
+      try {
+        await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Offline saat saveEditAsset:', err);
+      }
     }
 
     async function saveNewAsset(e) {
@@ -2566,12 +2581,33 @@
       } catch (err) {}
     }
 
+    function viewLisensiDoc(idx) {
+      const lic = state.licenses[idx];
+      if (!lic || !lic.fileUrl) return;
+      const url = String(lic.fileUrl).trim();
+      if (url.startsWith('data:')) {
+        try {
+          const parts = url.split(',');
+          const mimeMatch = parts[0].match(/:(.*?);/);
+          const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+          const byteString = atob(parts[1]);
+          const ab = new ArrayBuffer(byteString.length);
+          const ia = new Uint8Array(ab);
+          for (let i = 0; i < byteString.length; i++) ia[i] = byteString.charCodeAt(i);
+          const blobUrl = URL.createObjectURL(new Blob([ab], { type: mime }));
+          window.open(blobUrl, '_blank', 'noopener,noreferrer');
+          return;
+        } catch (e) {}
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
     function renderLisensi() {
       const tbody = document.getElementById('lisensiTableBody');
       if (!tbody) return;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      tbody.innerHTML = state.licenses.map((lic) => {
+      tbody.innerHTML = state.licenses.map((lic, idx) => {
         const expDate = lic.masaBerlaku ? new Date(lic.masaBerlaku) : null;
         let statusText = 'Aktif';
         let statusCls = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
@@ -2587,7 +2623,7 @@
           }
         }
         const docLink = lic.fileUrl
-          ? `<a href="${lic.fileUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-600 font-semibold hover:underline">Lihat</a>`
+          ? `<button type="button" onclick="viewLisensiDoc(${idx})" class="text-blue-600 font-semibold hover:underline">Lihat</button>`
           : '<span class="text-slate-400">-</span>';
         return `<tr class="hover:bg-slate-50">
           <td class="p-3 font-mono">${lic.nip || '-'}</td>
