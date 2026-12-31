@@ -1805,6 +1805,78 @@
       document.getElementById('manageRepairField').classList.toggle('hidden', act !== 'REPAIR');
       document.getElementById('manageReplaceField').classList.toggle('hidden', act !== 'REPLACE');
     }
+
+    function openManageAssetModal(id) {
+      const a = state.assets.find((x) => Number(x.id) === Number(id));
+      if (!a) return;
+      document.getElementById('manageAssetId').value = a.id;
+      document.getElementById('manageAssetLabel').textContent = `${a.kodeAset} (${a.status})`;
+      document.getElementById('manageActionSelect').value = 'REFILL';
+      document.getElementById('manageNewExpired').value = '';
+      document.getElementById('manageRepairReason').value = '';
+
+      // Tampilkan informasi ketidaklayakan dari inspeksi terakhir & status aset
+      const detailsEl = document.getElementById('manageUnfitDetails');
+      if (detailsEl) {
+        const lines = [`<div><strong>Status Saat Ini:</strong> ${a.status}</div>`];
+        const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id));
+        const lastIns = insList.length ? insList[insList.length - 1] : null;
+        if (lastIns) {
+          let chk = {};
+          try {
+            chk = typeof lastIns.checklistJson === 'string' ? JSON.parse(lastIns.checklistJson || '{}') : (lastIns.checklistJson || {});
+          } catch (e) {}
+          const items = getChecklistItemsByCategory(a.kategori);
+          const labelMap = {};
+          items.forEach((it) => { labelMap[it.key] = it.label; });
+          const nokLabels = Object.entries(chk)
+            .filter(([, v]) => v === 'NOK')
+            .map(([k]) => labelMap[k] || k.replace(/_/g, ' '));
+          if (nokLabels.length > 0) {
+            lines.push(`<div><strong>Indikator Tidak Sesuai (${nokLabels.length}):</strong> ${nokLabels.join(', ')}</div>`);
+          }
+          if (lastIns.catatan && String(lastIns.catatan).trim() !== '-' && !String(lastIns.catatan).trim().startsWith('{')) {
+            lines.push(`<div><strong>Catatan Inspektor:</strong> ${lastIns.catatan}</div>`);
+          }
+          lines.push(`<div><strong>Waktu Inspeksi:</strong> ${lastIns.tglInspeksi || (lastIns.bulan + '/' + lastIns.tahun)}</div>`);
+        }
+        const expVal = getAssetExpired(a);
+        if (expVal !== '-') {
+          const expDate = new Date(expVal);
+          if (!isNaN(expDate.getTime()) && expDate < new Date()) {
+            lines.push(`<div><strong>Expired:</strong> ${formatDateDDMMYYYY(expVal)} (Sudah lewat masa berlaku)</div>`);
+          }
+        }
+        if (a.status === 'Nonaktif (Digunakan)') {
+          lines.push('<div><strong>Keterangan:</strong> Unit telah digunakan (lihat log Penggunaan APAR).</div>');
+        }
+        if (lines.length === 1) {
+          lines.push('<div>Belum ada detail temuan inspeksi yang tercatat.</div>');
+        }
+        detailsEl.innerHTML = lines.join('');
+      }
+
+      // Isi opsi unit cadangan pengganti
+      const replaceSel = document.getElementById('manageReplaceSelect');
+      if (replaceSel) {
+        const backups = state.assets.filter((b) => Boolean(b.cadangan) && (b.status === 'Cadangan Siap' || b.status === 'Siap Pakai'));
+        replaceSel.innerHTML = backups.length
+          ? backups.map((b) => `<option value="${b.id}">${b.kodeAset} — ${b.kategori} / ${b.subJenis} (${getAssetKapasitas(b)})</option>`).join('')
+          : '<option value="">Tidak ada unit cadangan siap tersedia</option>';
+      }
+
+      toggleManageActionFields();
+      const modal = document.getElementById('manageAssetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeManageAssetModal() {
+      const modal = document.getElementById('manageAssetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function updateAutoAssetCode() {
       const katEl = document.getElementById('newAssetKat');
       const jenisEl = document.getElementById('newAssetJenis');
