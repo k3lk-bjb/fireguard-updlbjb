@@ -2647,7 +2647,6 @@
         } catch (e) { chk = {}; }
       }
       let rawNote = String(ins.catatan || '').trim();
-      // Cegah JSON mentah ikut tampil di kolom keterangan jika tersimpan di kolom catatan
       if (rawNote.startsWith('{') && rawNote.endsWith('}')) {
         try {
           const parsedFromNote = JSON.parse(rawNote);
