@@ -2778,21 +2778,21 @@
           if (ins) { if (!hasNok && ins.statusAkhir === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
           return `<tr>
             <td class="border border-slate-800 px-1.5 py-1 text-center align-top">${idx + 1}</td>
-            <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap align-top">${a.kodeAset}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${locLabel}</div></td>
+            <td class="border border-slate-800 px-1 py-1 font-mono font-bold whitespace-nowrap align-top w-[11ch] max-w-[11ch] text-[11px]">${a.kodeAset}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top w-[18ch] max-w-[18ch]"><div class="line-clamp-2 break-words">${locLabel}</div></td>
             <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${a.subJenis}</div></td>
             <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik']))}</td>
             <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['box_pintu','box_fisik']))}</td>
             <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['hose_seal','hose_kopl','hose_slg']))}</td>
             <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['nozzle_kopl','nozzle_seal','nozzle_fisik']))}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight w-56 max-w-[240px] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight w-[43ch] max-w-[43ch] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
           </tr>`;
         }).join('');
         document.getElementById('lapTable').innerHTML = `
           <thead class="bg-slate-100"><tr>
-            <th class="border border-slate-800 px-1.5 py-1 w-8">No</th><th class="border border-slate-800 px-1.5 py-1">Kode Aset</th><th class="border border-slate-800 px-1.5 py-1">Lokasi</th><th class="border border-slate-800 px-1.5 py-1">Jenis Hidran</th>
+            <th class="border border-slate-800 px-1.5 py-1 w-8">No</th><th class="border border-slate-800 px-1 py-1 w-[11ch] max-w-[11ch]">Kode Aset</th><th class="border border-slate-800 px-1.5 py-1 w-[18ch] max-w-[18ch]">Lokasi</th><th class="border border-slate-800 px-1.5 py-1">Jenis Hidran</th>
             <th class="border border-slate-800 px-1.5 py-1 w-10">Pillar</th><th class="border border-slate-800 px-1.5 py-1 w-10">Box</th><th class="border border-slate-800 px-1.5 py-1 w-10">Hose</th><th class="border border-slate-800 px-1.5 py-1 w-12">Nozzle</th>
-            <th class="border border-slate-800 px-1.5 py-1 w-56 max-w-[240px]">Keterangan</th>
+            <th class="border border-slate-800 px-1.5 py-1 w-[43ch] max-w-[43ch]">Keterangan</th>
           </tr></thead><tbody>${tbody}</tbody>`;
         document.getElementById('lapResume').innerHTML = `<strong>Resume HIDRAN:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
         return;
@@ -2815,23 +2815,23 @@
           if (isOk) ok++; else if (isNotOk) notOk++; else belum++;
           return `<tr>
             <td class="border border-slate-800 px-1.5 py-1 text-center align-top">${idx + 1}</td>
-            <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap align-top">${a.kodeAset}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${locLabel}</div></td>
+            <td class="border border-slate-800 px-1 py-1 font-mono font-bold whitespace-nowrap align-top w-[11ch] max-w-[11ch] text-[11px]">${a.kodeAset}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top w-[18ch] max-w-[18ch]"><div class="line-clamp-2 break-words">${locLabel}</div></td>
             <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${a.subJenis} / ${getAssetKapasitas(a)}</div></td>
             <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${isOk ? sym('OK') : (isNotOk ? '' : '-')}</td>
             <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${isNotOk ? sym('NOK') : (isOk ? '' : '-')}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight w-56 max-w-[240px] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight w-[43ch] max-w-[43ch] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
           </tr>`;
         }).join('');
         document.getElementById('lapTable').innerHTML = `
           <thead class="bg-slate-100">
             <tr>
               <th rowspan="2" class="border border-slate-800 px-1.5 py-1 w-8">No</th>
-              <th rowspan="2" class="border border-slate-800 px-1.5 py-1">Kode Aset</th>
-              <th rowspan="2" class="border border-slate-800 px-1.5 py-1">Lokasi</th>
+              <th rowspan="2" class="border border-slate-800 px-1 py-1 w-[11ch] max-w-[11ch]">Kode Aset</th>
+              <th rowspan="2" class="border border-slate-800 px-1.5 py-1 w-[18ch] max-w-[18ch]">Lokasi</th>
               <th rowspan="2" class="border border-slate-800 px-1.5 py-1">Jenis / Ukuran</th>
               <th colspan="2" class="border border-slate-800 px-1.5 py-1 text-center">Status Kondisi</th>
-              <th rowspan="2" class="border border-slate-800 px-1.5 py-1 w-56 max-w-[240px]">Keterangan</th>
+              <th rowspan="2" class="border border-slate-800 px-1.5 py-1 w-[43ch] max-w-[43ch]">Keterangan</th>
             </tr>
             <tr>
               <th class="border border-slate-800 px-1 py-0.5 w-10 text-center">OK</th>
@@ -2873,22 +2873,22 @@
         }
         return `<tr>
           <td class="border border-slate-800 px-1.5 py-1 text-center align-top">${idx + 1}</td>
-          <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap align-top">${a.kodeAset}</td>
-          <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${locLabel}</div></td>
+          <td class="border border-slate-800 px-1 py-1 font-mono font-bold whitespace-nowrap align-top w-[11ch] max-w-[11ch] text-[11px]">${a.kodeAset}</td>
+          <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top w-[18ch] max-w-[18ch]"><div class="line-clamp-2 break-words">${locLabel}</div></td>
           <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${a.subJenis} / ${getAssetKapasitas(a)}</div></td>
           <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${formatDateDDMMYYYY(expVal)}</td>
           <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.tekanan) : '-'}</td>
           <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.pin) : '-'}</td>
           <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.selang) : '-'}</td>
           <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.handle) : '-'}</td>
-          <td class="border border-slate-800 px-1.5 py-1 leading-tight w-56 max-w-[240px] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
+          <td class="border border-slate-800 px-1.5 py-1 leading-tight w-[43ch] max-w-[43ch] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
         </tr>`;
       }).join('');
       document.getElementById('lapTable').innerHTML = `
         <thead class="bg-slate-100"><tr>
-          <th class="border border-slate-800 px-1.5 py-1 w-8">No</th><th class="border border-slate-800 px-1.5 py-1">Kode Aset</th><th class="border border-slate-800 px-1.5 py-1">Lokasi</th><th class="border border-slate-800 px-1.5 py-1">Jenis / Ukuran</th><th class="border border-slate-800 px-1.5 py-1">Expired</th>
+          <th class="border border-slate-800 px-1.5 py-1 w-8">No</th><th class="border border-slate-800 px-1 py-1 w-[11ch] max-w-[11ch]">Kode Aset</th><th class="border border-slate-800 px-1.5 py-1 w-[18ch] max-w-[18ch]">Lokasi</th><th class="border border-slate-800 px-1.5 py-1">Jenis / Ukuran</th><th class="border border-slate-800 px-1.5 py-1">Expired</th>
           <th class="border border-slate-800 px-1 py-1 w-10">Tek.</th><th class="border border-slate-800 px-1 py-1 w-9">Pin</th><th class="border border-slate-800 px-1 py-1 w-11">Selang</th><th class="border border-slate-800 px-1 py-1 w-11">Handle</th>
-          <th class="border border-slate-800 px-1.5 py-1 w-56 max-w-[240px]">Keterangan</th>
+          <th class="border border-slate-800 px-1.5 py-1 w-[43ch] max-w-[43ch]">Keterangan</th>
         </tr></thead><tbody>${tbody}</tbody>`;
       document.getElementById('lapResume').innerHTML = `<strong>Resume:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Expired: <strong class="text-red-700">${expiredCount}</strong> | Warning (H-30): <strong class="text-amber-600">${warningCount}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
     }
