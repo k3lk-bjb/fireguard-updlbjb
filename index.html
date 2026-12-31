@@ -2552,20 +2552,30 @@
           chk = typeof ins.checklistJson === 'string' ? JSON.parse(ins.checklistJson) : ins.checklistJson;
         } catch (e) { chk = {}; }
       }
+      let rawNote = String(ins.catatan || '').trim();
+      // Cegah JSON mentah ikut tampil di kolom keterangan jika tersimpan di kolom catatan
+      if (rawNote.startsWith('{') && rawNote.endsWith('}')) {
+        try {
+          const parsedFromNote = JSON.parse(rawNote);
+          if (Object.keys(chk).length === 0) chk = parsedFromNote;
+          rawNote = '';
+        } catch (e) {}
+      }
       const items = getChecklistItemsByCategory(kategori);
       const labelMap = {};
       items.forEach((it) => { labelMap[it.key] = it.label; });
       const nokLabels = Object.entries(chk)
         .filter(([, val]) => val === 'NOK')
         .map(([k]) => labelMap[k] || k.replace(/_/g, ' '));
-      const rawNote = String(ins.catatan || '').trim();
-      const isDefaultEmpty = !rawNote || rawNote === '-' || rawNote.toLowerCase() === 'inspeksi selesai.';
+      const isDefaultEmpty = !rawNote || rawNote === '-' || rawNote.toLowerCase() === 'inspeksi selesai.' || rawNote.toLowerCase() === 'siap pakai';
 
       if (nokLabels.length > 0) {
-        const nokText = `Tidak sesuai: ${nokLabels.join(', ')}`;
-        return isDefaultEmpty ? nokText : `${nokText}. ${rawNote}`;
+        const line1 = `Kondisi tidak sesuai : ${nokLabels.join(', ')}`;
+        if (isDefaultEmpty) return `<div class="line-clamp-4 break-words">${line1}</div>`;
+        return `<div class="line-clamp-4 break-words"><div>${line1}</div><div>${rawNote}</div></div>`;
       }
-      return isDefaultEmpty ? 'Siap Pakai' : rawNote;
+      const okText = isDefaultEmpty ? 'Siap Pakai' : `Siap Pakai - ${rawNote}`;
+      return `<div class="line-clamp-4 break-words">${okText}</div>`;
     }
 
     function renderLaporan() {
@@ -2587,28 +2597,37 @@
         const tbody = rows.map((a, idx) => {
           const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
           const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
-          const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
-          const ins = insList[insList.length - 1];
-          const chk = ins ? JSON.parse(ins.checklistJson || '{}') : {};
-          const ev = (keys) => !ins ? '-' : keys.every((k) => chk[k] === 'OK') ? 'OK' : 'NOK';
-          if (ins) { if (ins.statusAkhir === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
+          const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id) && Number(String(i.bulan || '').trim()) === bln && Number(String(i.tahun || '').trim()) === thn);
+          const ins = insList.length ? insList[insList.length - 1] : null;
+          let chk = {};
+          if (ins && ins.checklistJson) {
+            try { chk = typeof ins.checklistJson === 'string' ? JSON.parse(ins.checklistJson) : ins.checklistJson; } catch (e) { chk = {}; }
+          }
+          const ev = (keys) => {
+            if (!ins) return '-';
+            if (keys.some((k) => chk[k] === 'NOK')) return 'NOK';
+            if (keys.every((k) => chk[k] === 'OK')) return 'OK';
+            return '-';
+          };
+          const hasNok = Object.values(chk).includes('NOK');
+          if (ins) { if (!hasNok && ins.statusAkhir === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
           return `<tr>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${idx + 1}</td>
-            <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap">${a.kodeAset}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight">${locLabel}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight">${a.subJenis}</td>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${sym(ev(['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik']))}</td>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${sym(ev(['box_pintu','box_fisik']))}</td>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${sym(ev(['hose_seal','hose_kopl','hose_slg']))}</td>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${sym(ev(['nozzle_kopl','nozzle_seal','nozzle_fisik']))}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight">${buildInspectionNote(ins, a.kategori)}</td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center align-top">${idx + 1}</td>
+            <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap align-top">${a.kodeAset}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${locLabel}</div></td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${a.subJenis}</div></td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['pillar_seal','pillar_valve','pillar_kopl','pillar_fisik']))}</td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['box_pintu','box_fisik']))}</td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['hose_seal','hose_kopl','hose_slg']))}</td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${sym(ev(['nozzle_kopl','nozzle_seal','nozzle_fisik']))}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight w-56 max-w-[240px] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
           </tr>`;
         }).join('');
         document.getElementById('lapTable').innerHTML = `
           <thead class="bg-slate-100"><tr>
             <th class="border border-slate-800 px-1.5 py-1 w-8">No</th><th class="border border-slate-800 px-1.5 py-1">Kode Aset</th><th class="border border-slate-800 px-1.5 py-1">Lokasi</th><th class="border border-slate-800 px-1.5 py-1">Jenis Hidran</th>
             <th class="border border-slate-800 px-1.5 py-1 w-10">Pillar</th><th class="border border-slate-800 px-1.5 py-1 w-10">Box</th><th class="border border-slate-800 px-1.5 py-1 w-10">Hose</th><th class="border border-slate-800 px-1.5 py-1 w-12">Nozzle</th>
-            <th class="border border-slate-800 px-1.5 py-1">Keterangan</th>
+            <th class="border border-slate-800 px-1.5 py-1 w-56 max-w-[240px]">Keterangan</th>
           </tr></thead><tbody>${tbody}</tbody>`;
         document.getElementById('lapResume').innerHTML = `<strong>Resume HIDRAN:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
         return;
@@ -2619,19 +2638,24 @@
         const tbody = rows.map((a, idx) => {
           const loc = state.locations.find((l) => Number(l.id) === Number(a.lokasiId));
           const locLabel = loc ? `${loc.gedung ? loc.gedung + ' - ' : ''}${getLocDetail(loc)}` : '-';
-          const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id) && Number(i.bulan) === bln && Number(i.tahun) === thn);
-          const ins = insList[insList.length - 1];
-          const isOk = ins && ins.statusAkhir === 'Siap Pakai';
-          const isNotOk = ins && ins.statusAkhir !== 'Siap Pakai';
+          const insList = state.inspections.filter((i) => Number(i.assetId) === Number(a.id) && Number(String(i.bulan || '').trim()) === bln && Number(String(i.tahun || '').trim()) === thn);
+          const ins = insList.length ? insList[insList.length - 1] : null;
+          let chk = {};
+          if (ins && ins.checklistJson) {
+            try { chk = typeof ins.checklistJson === 'string' ? JSON.parse(ins.checklistJson) : ins.checklistJson; } catch (e) { chk = {}; }
+          }
+          const hasNok = Object.values(chk).includes('NOK');
+          const isOk = ins && !hasNok && ins.statusAkhir === 'Siap Pakai';
+          const isNotOk = ins && (hasNok || ins.statusAkhir !== 'Siap Pakai');
           if (isOk) ok++; else if (isNotOk) notOk++; else belum++;
           return `<tr>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${idx + 1}</td>
-            <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap">${a.kodeAset}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight">${locLabel}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight">${a.subJenis} / ${getAssetKapasitas(a)}</td>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${isOk ? sym('OK') : ''}</td>
-            <td class="border border-slate-800 px-1.5 py-1 text-center">${isNotOk ? sym('NOK') : ''}</td>
-            <td class="border border-slate-800 px-1.5 py-1 leading-tight">${buildInspectionNote(ins, a.kategori)}</td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center align-top">${idx + 1}</td>
+            <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap align-top">${a.kodeAset}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${locLabel}</div></td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${a.subJenis} / ${getAssetKapasitas(a)}</div></td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${isOk ? sym('OK') : (isNotOk ? '' : '-')}</td>
+            <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${isNotOk ? sym('NOK') : (isOk ? '' : '-')}</td>
+            <td class="border border-slate-800 px-1.5 py-1 leading-tight w-56 max-w-[240px] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
           </tr>`;
         }).join('');
         document.getElementById('lapTable').innerHTML = `
@@ -2642,7 +2666,7 @@
               <th rowspan="2" class="border border-slate-800 px-1.5 py-1">Lokasi</th>
               <th rowspan="2" class="border border-slate-800 px-1.5 py-1">Jenis / Ukuran</th>
               <th colspan="2" class="border border-slate-800 px-1.5 py-1 text-center">Status Kondisi</th>
-              <th rowspan="2" class="border border-slate-800 px-1.5 py-1">Keterangan</th>
+              <th rowspan="2" class="border border-slate-800 px-1.5 py-1 w-56 max-w-[240px]">Keterangan</th>
             </tr>
             <tr>
               <th class="border border-slate-800 px-1 py-0.5 w-10 text-center">OK</th>
@@ -2666,7 +2690,14 @@
           Number(String(i.tahun || '').trim()) === thn
         );
         const ins = insList.length ? insList[insList.length - 1] : null;
-        if (ins) { if (ins.statusAkhir === 'Siap Pakai' || a.status === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
+        let chk = {};
+        if (ins && ins.checklistJson) {
+          try {
+            chk = typeof ins.checklistJson === 'string' ? JSON.parse(ins.checklistJson) : ins.checklistJson;
+          } catch (e) { chk = {}; }
+        }
+        const hasNok = Object.values(chk).includes('NOK');
+        if (ins) { if (!hasNok && ins.statusAkhir === 'Siap Pakai') ok++; else notOk++; } else { belum++; }
         if (expVal !== '-') {
           const expDate = new Date(expVal);
           if (!isNaN(expDate.getTime())) {
@@ -2675,30 +2706,24 @@
             if (diffDays < 0) expiredCount++; else if (diffDays <= 30) warningCount++;
           }
         }
-        let chk = {};
-        if (ins && ins.checklistJson) {
-          try {
-            chk = typeof ins.checklistJson === 'string' ? JSON.parse(ins.checklistJson) : ins.checklistJson;
-          } catch (e) { chk = {}; }
-        }
         return `<tr>
-          <td class="border border-slate-800 px-1.5 py-1 text-center">${idx + 1}</td>
-          <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap">${a.kodeAset}</td>
-          <td class="border border-slate-800 px-1.5 py-1 leading-tight">${locLabel}</td>
-          <td class="border border-slate-800 px-1.5 py-1 leading-tight whitespace-nowrap">${a.subJenis} / ${getAssetKapasitas(a)}</td>
-          <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap">${formatDateDDMMYYYY(expVal)}</td>
-          <td class="border border-slate-800 px-1 py-1 text-center">${ins ? sym(chk.tekanan || 'OK') : '-'}</td>
-          <td class="border border-slate-800 px-1 py-1 text-center">${ins ? sym(chk.pin || 'OK') : '-'}</td>
-          <td class="border border-slate-800 px-1 py-1 text-center">${ins ? sym(chk.selang || 'OK') : '-'}</td>
-          <td class="border border-slate-800 px-1 py-1 text-center">${ins ? sym(chk.handle || 'OK') : '-'}</td>
-          <td class="border border-slate-800 px-1.5 py-1 leading-tight">${buildInspectionNote(ins, a.kategori)}</td>
+          <td class="border border-slate-800 px-1.5 py-1 text-center align-top">${idx + 1}</td>
+          <td class="border border-slate-800 px-1.5 py-1 font-mono font-bold whitespace-nowrap align-top">${a.kodeAset}</td>
+          <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${locLabel}</div></td>
+          <td class="border border-slate-800 px-1.5 py-1 leading-tight align-top"><div class="line-clamp-2 break-words">${a.subJenis} / ${getAssetKapasitas(a)}</div></td>
+          <td class="border border-slate-800 px-1.5 py-1 text-center whitespace-nowrap align-top">${formatDateDDMMYYYY(expVal)}</td>
+          <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.tekanan) : '-'}</td>
+          <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.pin) : '-'}</td>
+          <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.selang) : '-'}</td>
+          <td class="border border-slate-800 px-1 py-1 text-center whitespace-nowrap align-top">${ins ? sym(chk.handle) : '-'}</td>
+          <td class="border border-slate-800 px-1.5 py-1 leading-tight w-56 max-w-[240px] whitespace-normal align-top">${buildInspectionNote(ins, a.kategori)}</td>
         </tr>`;
       }).join('');
       document.getElementById('lapTable').innerHTML = `
         <thead class="bg-slate-100"><tr>
           <th class="border border-slate-800 px-1.5 py-1 w-8">No</th><th class="border border-slate-800 px-1.5 py-1">Kode Aset</th><th class="border border-slate-800 px-1.5 py-1">Lokasi</th><th class="border border-slate-800 px-1.5 py-1">Jenis / Ukuran</th><th class="border border-slate-800 px-1.5 py-1">Expired</th>
           <th class="border border-slate-800 px-1 py-1 w-10">Tek.</th><th class="border border-slate-800 px-1 py-1 w-9">Pin</th><th class="border border-slate-800 px-1 py-1 w-11">Selang</th><th class="border border-slate-800 px-1 py-1 w-11">Handle</th>
-          <th class="border border-slate-800 px-1.5 py-1">Keterangan</th>
+          <th class="border border-slate-800 px-1.5 py-1 w-56 max-w-[240px]">Keterangan</th>
         </tr></thead><tbody>${tbody}</tbody>`;
       document.getElementById('lapResume').innerHTML = `<strong>Resume:</strong> Total: <strong>${rows.length}</strong> | OK: <strong class="text-emerald-700">${ok}</strong> | Not OK: <strong class="text-red-700">${notOk}</strong> | Expired: <strong class="text-red-700">${expiredCount}</strong> | Warning (H-30): <strong class="text-amber-600">${warningCount}</strong> | Belum Diperiksa: <strong>${belum}</strong>`;
     }
