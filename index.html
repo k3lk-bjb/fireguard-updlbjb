@@ -1132,7 +1132,7 @@
         dashboard: { v: true, c: false, e: false, d: false },
         aset: { v: true, c: false, e: false, d: false },
         inspeksi: { v: true, c: true, e: true, d: false },
-        lisensi: { v: false, c: false, e: false, d: false },
+        lisensi: { v: true, c: false, e: false, d: false },
         laporan: { v: true, c: false, e: false, d: false },
         pengaturan: { v: false, c: false, e: false, d: false }
       },
@@ -1140,71 +1140,141 @@
         dashboard: { v: true, c: false, e: false, d: false },
         aset: { v: true, c: false, e: false, d: false },
         inspeksi: { v: false, c: false, e: false, d: false },
-        lisensi: { v: false, c: false, e: false, d: false },
+        lisensi: { v: true, c: false, e: false, d: false },
         laporan: { v: true, c: false, e: false, d: false },
         pengaturan: { v: false, c: false, e: false, d: false }
       }
     };
 
-    function loadSavedRoleMatrix() {
-      try {
-        const raw = localStorage.getItem('fireguard_role_matrix');
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_ROLE_MATRIX));
-    }
-
-    function loadSavedUsageLogs() {
-      try {
-        const raw = localStorage.getItem('fireguard_usage_logs');
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return [];
-    }
+    let savedMatrix = null;
+    try { savedMatrix = JSON.parse(localStorage.getItem('fireguard_role_matrix') || 'null'); } catch (e) {}
+    let savedUsageLogs = [];
+    try { savedUsageLogs = JSON.parse(localStorage.getItem('fireguard_usage_logs') || '[]'); } catch (e) {}
 
     const state = {
+      currentUser: null,
       locations: [],
       assets: [],
       users: [],
       inspections: [],
       licenses: [...FALLBACK_LICENSES],
-      aparUsageLogs: loadSavedUsageLogs(),
+      aparUsageLogs: Array.isArray(savedUsageLogs) ? savedUsageLogs : [],
+      roleMatrix: savedMatrix || JSON.parse(JSON.stringify(DEFAULT_ROLE_MATRIX)),
       selectedQrTitikIds: new Set(),
       selectedQrAssetIds: new Set(),
       activeQrSubTab: 'titik',
-      selectedGpsLocId: null,
-      currentUser: null,
-      sidebarCollapsed: false,
-      roleMatrix: loadSavedRoleMatrix()
+      selectedGpsLocId: null
     };
 
     let html5QrCodeInstance = null;
     let photoCameraStream = null;
 
     function toggleSidebar() {
-      state.sidebarCollapsed = !state.sidebarCollapsed;
       const aside = document.getElementById('sidebarAside');
       const brand = document.getElementById('sidebarBrand');
       const footer = document.getElementById('sidebarFooter');
       const icon = document.getElementById('sidebarToggleIcon');
-      const labels = document.querySelectorAll('#sidebarNav .nav-label');
-      const btns = document.querySelectorAll('#sidebarNav .nav-btn');
-      if (state.sidebarCollapsed) {
-        aside.classList.remove('md:w-64');
-        aside.classList.add('md:w-16');
-        brand.classList.add('hidden');
-        footer.classList.add('hidden');
-        labels.forEach((l) => l.classList.add('hidden'));
-        btns.forEach((b) => { b.classList.remove('px-3.5'); b.classList.add('px-0', 'justify-center'); });
-        icon.innerHTML = '<path d="m9 18 6-6-6-6"/>';
-      } else {
-        aside.classList.remove('md:w-16');
-        aside.classList.add('md:w-64');
-        brand.classList.remove('hidden');
-        footer.classList.remove('hidden');
-        labels.forEach((l) => l.classList.remove('hidden'));
-        btns.forEach((b) => { b.classList.add('px-3.5'); b.classList.remove('px-0', 'justify-center'); });
-        icon.innerHTML = '<path d="m15 18-6-6 6-6"/>';
+      if (!aside) return;
+      const collapsed = aside.classList.toggle('md:w-20');
+      aside.classList.toggle('md:w-64', !collapsed);
+      if (brand) brand.classList.toggle('hidden', collapsed);
+      if (footer) footer.classList.toggle('hidden', collapsed);
+      document.querySelectorAll('.nav-label').forEach((el) => el.classList.toggle('hidden', collapsed));
+      if (icon) icon.style.transform = collapsed ? 'rotate(180deg)' : '';
+    }
+
+    async function applyManageAction() {
+      const id = Number(document.getElementById('manageAssetId').value);
+      const act = document.getElementById('manageActionSelect').value;
+      const asset = state.assets.find((a) => Number(a.id) === id); if (!asset) return;
+
+      let payload = null;
+
+      if (act === 'REFILL') {
+        const newExp = document.getElementById('manageNewExpired').value;
+        if (!newExp) { return; }
+        asset.expired = newExp;
+        asset.status = 'Siap Pakai';
+        asset.manualResolved = true;
+        payload = {
+          action: 'updateAsset',
+          id: asset.id,
+          lokasiId: asset.lokasiId || null,
+          status: asset.status,
+          cadangan: Boolean(asset.cadangan),
+          subJenis: asset.subJenis,
+          spesifikasi: getAssetKapasitas(asset),
+          kelas: asset.kelas || '-',
+          merk: asset.merk || '-',
+          tahun: asset.tahun || 2026,
+          expired: newExp
+        };
+      } else if (act === 'REPAIR') {
+        const reason = document.getElementById('manageRepairReason').value.trim();
+        if (!reason) { return; }
+        asset.status = 'Siap Pakai';
+        asset.repairReason = reason;
+        asset.manualResolved = true;
+        payload = {
+          action: 'updateAsset',
+          id: asset.id,
+          lokasiId: asset.lokasiId || null,
+          status: asset.status,
+          cadangan: Boolean(asset.cadangan),
+          subJenis: asset.subJenis,
+          spesifikasi: getAssetKapasitas(asset),
+          kelas: asset.kelas || '-',
+          merk: asset.merk || '-',
+          tahun: asset.tahun || 2026,
+          expired: getAssetExpired(asset)
+        };
+      } else if (act === 'RETIRED') {
+        asset.status = 'Tidak Layak (Afkir)';
+        asset.manualResolved = true;
+        payload = {
+          action: 'updateAsset',
+          id: asset.id,
+          lokasiId: asset.lokasiId || null,
+          status: asset.status,
+          cadangan: Boolean(asset.cadangan),
+          subJenis: asset.subJenis,
+          spesifikasi: getAssetKapasitas(asset),
+          kelas: asset.kelas || '-',
+          merk: asset.merk || '-',
+          tahun: asset.tahun || 2026,
+          expired: getAssetExpired(asset)
+        };
+      } else if (act === 'REPLACE') {
+        const backupId = Number(document.getElementById('manageReplaceSelect').value);
+        const backup = state.assets.find((b) => Number(b.id) === backupId);
+        if (!backup) { return; }
+        const oldLocId = asset.lokasiId;
+        const oldBackupLocId = backup.lokasiId;
+        backup.lokasiId = oldLocId; backup.cadangan = false; backup.status = 'Siap Pakai'; backup.manualResolved = true;
+        asset.lokasiId = oldBackupLocId; asset.cadangan = true; asset.status = 'Perlu Perbaikan'; asset.manualResolved = true;
+        payload = {
+          action: 'swapAsset',
+          backupId: backup.id,
+          targetId: asset.id,
+          newBackupLocId: oldLocId,
+          newTargetLocId: oldBackupLocId,
+          targetStatus: 'Perlu Perbaikan'
+        };
+      }
+
+      closeManageAssetModal();
+      renderAll();
+
+      if (payload) {
+        try {
+          await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.warn('Offline saat applyManageAction:', err);
+        }
       }
     }
 
@@ -2375,7 +2445,7 @@
         );
         const lastInsMonth = insMonthList.length ? insMonthList[insMonthList.length - 1] : null;
         let effectiveStatus = a.status;
-        if (lastInsMonth && !a.cadangan && !['Nonaktif (Digunakan)', 'Tidak Layak (Afkir)'].includes(a.status)) {
+        if (lastInsMonth && !a.cadangan && !a.manualResolved && !['Nonaktif (Digunakan)', 'Tidak Layak (Afkir)', 'Siap Pakai'].includes(a.status)) {
           let lastChk = {};
           try {
             lastChk = typeof lastInsMonth.checklistJson === 'string' ? JSON.parse(lastInsMonth.checklistJson || '{}') : (lastInsMonth.checklistJson || {});
